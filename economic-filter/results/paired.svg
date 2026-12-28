@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="350" viewBox="0 0 960 350">
+<title>One reported spike and one persistent increase in French HICP</title>
+<desc>Both interventions add three percentage points in April 2019. The guard waits one month before following a persistent change.</desc>
+<rect width="960" height="350" rx="14" fill="#121e2c"/>
+<g font-family="sans-serif" fill="#edf2f6">
+<text x="66" y="42" font-size="21" font-weight="bold">One bad reading</text>
+<path d="M66 248h369" stroke="#304050"/>
+<text x="54" y="252" fill="#b9c9d7" text-anchor="end" font-size="13">0%</text>
+<path d="M66 188h369" stroke="#304050"/>
+<text x="54" y="192" fill="#b9c9d7" text-anchor="end" font-size="13">2%</text>
+<path d="M66 128h369" stroke="#304050"/>
+<text x="54" y="132" fill="#b9c9d7" text-anchor="end" font-size="13">4%</text>
+<path d="M66 68h369" stroke="#304050"/>
+<text x="54" y="72" fill="#b9c9d7" text-anchor="end" font-size="13">6%</text>
+<text x="66" y="274" font-size="14" fill="#b9c9d7" text-anchor="middle">Jan 2019</text>
+<text x="189" y="274" font-size="14" fill="#b9c9d7" text-anchor="middle">Apr</text>
+<text x="312" y="274" font-size="14" fill="#b9c9d7" text-anchor="middle">Jul</text>
+<text x="435" y="274" font-size="14" fill="#b9c9d7" text-anchor="middle">Oct</text>
+<path d="M189 64v184" stroke="#f1c394" stroke-dasharray="3 4"/>
+<polyline points="66,206.00 107,200.00 148,209.00 189,113.00 230,215.00 271,206.00 312,209.00 353,209.00 394,215.00 435,221.00" stroke="#8d9eb7" stroke-width="3" fill="none"/>
+<polyline points="66,200.28 107,200.08 148,206.26 189,141.65 230,192.47 271,201.84 312,206.80 353,208.32 394,212.95 435,218.53" stroke="#f7b380" stroke-width="3" fill="none"/>
+<polyline points="66,200.28 107,200.08 148,206.26 189,206.26 230,213.19 271,208.14 312,208.74 353,208.92 394,213.13 435,218.58" stroke="#70d5c6" stroke-width="3" fill="none"/>
+<text x="528" y="42" font-size="21" font-weight="bold">Persistent change</text>
+<path d="M528 248h369" stroke="#304050"/>
+<text x="516" y="252" fill="#b9c9d7" text-anchor="end" font-size="13">0%</text>
+<path d="M528 188h369" stroke="#304050"/>
+<text x="516" y="192" fill="#b9c9d7" text-anchor="end" font-size="13">2%</text>
+<path d="M528 128h369" stroke="#304050"/>
+<text x="516" y="132" fill="#b9c9d7" text-anchor="end" font-size="13">4%</text>
+<path d="M528 68h369" stroke="#304050"/>
+<text x="516" y="72" fill="#b9c9d7" text-anchor="end" font-size="13">6%</text>
+<text x="528" y="274" font-size="14" fill="#b9c9d7" text-anchor="middle">Jan 2019</text>
+<text x="651" y="274" font-size="14" fill="#b9c9d7" text-anchor="middle">Apr</text>
+<text x="774" y="274" font-size="14" fill="#b9c9d7" text-anchor="middle">Jul</text>
+<text x="897" y="274" font-size="14" fill="#b9c9d7" text-anchor="middle">Oct</text>
+<path d="M651 64v184" stroke="#f1c394" stroke-dasharray="3 4"/>
+<polyline points="528,206.00 569,200.00 610,209.00 651,113.00 692,125.00 733,116.00 774,119.00 815,119.00 856,125.00 897,131.00" stroke="#8d9eb7" stroke-width="3" fill="none"/>
+<polyline points="528,200.28 569,200.08 610,206.26 651,141.65 692,130.11 733,120.34 774,119.41 815,119.13 856,123.20 897,128.60" stroke="#f7b380" stroke-width="3" fill="none"/>
+<polyline points="528,200.28 569,200.08 610,206.26 651,206.26 692,141.87 733,123.71 774,120.44 815,119.44 856,123.29 897,128.63" stroke="#70d5c6" stroke-width="3" fill="none"/>
+<path d="M86 314h22" stroke="#8d9eb7" stroke-width="4"/>
+<text x="118" y="319" font-size="15">Altered observation</text>
+<path d="M368 314h22" stroke="#f7b380" stroke-width="4"/>
+<text x="400" y="319" font-size="15">Ordinary Kalman</text>
+<path d="M632 314h22" stroke="#70d5c6" stroke-width="4"/>
+<text x="664" y="319" font-size="15">Guarded Kalman</text>
+</g></svg>
