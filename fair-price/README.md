@@ -13,7 +13,7 @@ python3 -B estimate.py
 python3 -B -m unittest -v
 ~~~
 
-The first command rebuilds [the report](index.html), [800 path-level results](runs.csv) and [the summary](summary.json). Add the --out PATH option to choose a different output directory. The second runs ten tests. All reported simulations use fixed seeds. The separate observation about two public venues remains a historical note when you regenerate the report.
+The first command rebuilds [the report](index.html), [800 path-level results](runs.csv) and [the summary](summary.json). Add the --out PATH option to choose a different output directory. The second runs eleven tests. All reported simulations use fixed seeds. The separate observation about two public venues remains a historical note when you regenerate the report.
 
 ## What happens at a tick
 
