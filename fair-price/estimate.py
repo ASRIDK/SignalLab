@@ -96,6 +96,8 @@ def tune():
 
 
 def score(tape, fitted, delay=0):
+    if type(delay) is not int or not 0 <= delay < HORIZON:
+        raise ValueError(f"Delay must be a whole number from 0 to {HORIZON - 1} ticks")
     predictions = replay(tape.quotes, *fitted, delay)
     result = {}
     for i, method in enumerate(METHODS):

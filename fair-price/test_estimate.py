@@ -5,7 +5,7 @@ import tempfile
 import unittest
 
 from check_pairs import check
-from estimate import METHODS, Q, R, compare, experiment, online, replay, simulate, twins
+from estimate import METHODS, Q, R, HORIZON, compare, experiment, online, replay, simulate, twins, score
 
 
 class EstimateTests(unittest.TestCase):
@@ -37,6 +37,13 @@ class EstimateTests(unittest.TestCase):
         self.assertEqual(replay(series,*self.params,10),[None]*5)
         with self.assertRaises(ValueError):
             replay(series,*self.params,-1)
+
+    def test_scoring_delay_must_fit_the_event_window(self):
+        sample = simulate(88)
+        score(sample, self.params, HORIZON-1)
+        for invalid in (-1, HORIZON, 20, 45, 0.5, True):
+            with self.subTest(delay=invalid), self.assertRaises(ValueError):
+                score(sample, self.params, invalid)
 
     def test_identical_observations(self):
         a,b = twins(self.params).values()
