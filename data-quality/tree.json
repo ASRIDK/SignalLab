@@ -1,0 +1,127 @@
+{
+  "threshold": 0.4,
+  "tree": {
+    "feature": "gap_bp",
+    "cutoff": 11.103226661682129,
+    "left": {
+      "feature": "jump_bp",
+      "cutoff": 0.00010599999950500205,
+      "left": {
+        "feature": "imbalance",
+        "cutoff": 0.7797389924526215,
+        "left": {
+          "feature": "imbalance",
+          "cutoff": 0.7088824808597565,
+          "left": {
+            "samples": 1307,
+            "positive": 263
+          },
+          "right": {
+            "samples": 68,
+            "positive": 4
+          }
+        },
+        "right": {
+          "feature": "size_ratio",
+          "cutoff": 1.5020520091056824,
+          "left": {
+            "samples": 159,
+            "positive": 35
+          },
+          "right": {
+            "samples": 33,
+            "positive": 16
+          }
+        }
+      },
+      "right": {
+        "feature": "gap_bp",
+        "cutoff": 7.372026443481445,
+        "left": {
+          "feature": "spread_bp",
+          "cutoff": 12.78507375717163,
+          "left": {
+            "samples": 20888,
+            "positive": 26
+          },
+          "right": {
+            "samples": 391,
+            "positive": 46
+          }
+        },
+        "right": {
+          "feature": "spread_bp",
+          "cutoff": 24.742026329040527,
+          "left": {
+            "samples": 246,
+            "positive": 60
+          },
+          "right": {
+            "samples": 30,
+            "positive": 22
+          }
+        }
+      }
+    },
+    "right": {
+      "feature": "jump_bp",
+      "cutoff": 9.210569858551025,
+      "left": {
+        "feature": "jump_bp",
+        "cutoff": 3.2788220643997192,
+        "left": {
+          "feature": "spread_bp",
+          "cutoff": 8.237400531768799,
+          "left": {
+            "samples": 71,
+            "positive": 22
+          },
+          "right": {
+            "samples": 32,
+            "positive": 2
+          }
+        },
+        "right": {
+          "feature": "size_ratio",
+          "cutoff": 1.0581019520759583,
+          "left": {
+            "samples": 30,
+            "positive": 22
+          },
+          "right": {
+            "samples": 36,
+            "positive": 15
+          }
+        }
+      },
+      "right": {
+        "feature": "gap_bp",
+        "cutoff": 15.019031524658203,
+        "left": {
+          "feature": "spread_bp",
+          "cutoff": 25.586800575256348,
+          "left": {
+            "samples": 93,
+            "positive": 44
+          },
+          "right": {
+            "samples": 43,
+            "positive": 43
+          }
+        },
+        "right": {
+          "feature": "spread_bp",
+          "cutoff": 7.854809999465942,
+          "left": {
+            "samples": 229,
+            "positive": 226
+          },
+          "right": {
+            "samples": 106,
+            "positive": 88
+          }
+        }
+      }
+    }
+  }
+}
