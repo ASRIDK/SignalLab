@@ -26,6 +26,12 @@ This runs the offline suites in separate processes and verifies the recorded Blo
 
 To try the first exercise, open [the fair-price replay](fair-price/index.html) locally. Stop at tick 16. The observations are identical in both scenarios. Move forward one tick and explain why the same action had different consequences.
 
+## Does the native math hold up on other inputs?
+
+[Cross-check](crosscheck.py) runs the shared filters on the two studies’ own inputs. The Python and Blood v0.0.25 implementations reproduced the ordinary Kalman baseline for 312 French inflation observations and the exponential and Kalman baselines for 40 simulated price paths. The maximum absolute difference from the independent studies was below 8 × 10⁻¹⁵ over 67,512 estimates per backend. The tolerance was 10⁻¹⁰. Each path starts from a fresh filter.
+
+Run `python3 -B crosscheck.py` after building the native library. It prints which backends were checked. This checks correctness on these inputs. The separate [timing experiment](blood-filters/README.md) measures speed. Neither result covers the studies’ confirmation logic.
+
 ## Optional AI experiment
 
 The [Jev exercise](jev/README.md) asks whether an operator note could reveal a frozen feed. Six fictional cases and offline protocol checks are included. No live Jev score is reported. The default commands send nothing over the network.

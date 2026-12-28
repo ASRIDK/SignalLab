@@ -17,6 +17,8 @@ def main():
                        check=True,cwd=folder,timeout=120)
     subprocess.run([sys.executable,"-B","results/verify.py"],
                    check=True,cwd=ROOT/"blood-filters",timeout=30)
+    subprocess.run([sys.executable,"-B","crosscheck.py"],
+                   check=True,cwd=ROOT,timeout=30)
     print("All local checks passed. Native comparisons require a Blood build. No Jev call was made.")
 
 
