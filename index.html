@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Lab · Five filtering experiments</title>
+<meta name="description" content="Compare five student experiments about noisy observations. Inspect paired results, change the test, and follow the evidence.">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#101318;--surface:#181d24;--line:#303845;--dim:#a9b5c3;--text:#edf3fa;--blue:#8bcbff;--silver:#c7d0de;--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+body{margin:0;background:var(--base);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+a,button,input,select{touch-action:manipulation}
+button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:0;text-align:left;padding:0}
+a{color:var(--blue);text-decoration:none;text-underline-offset:4px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+svg{display:block;flex-shrink:0}p,h1,h2,h3,figure{margin:0}button svg,a svg{pointer-events:none}
+.wrap{width:min(1240px,91vw);margin-inline:auto}
+.skip{position:absolute;left:8px;top:-100px;background:#15283a;padding:10px;z-index:10}.skip:focus{top:8px}
+header{border-bottom:1px solid var(--line);background:#12161c}
+header .wrap,.brand,.links,.study,.panel-head,.chart-head,.key,.foot,.report,.read,.references,footer .wrap,.column-head,.choose,.option,.legend{display:flex;align-items:center}
+header .wrap,footer .wrap,.column-head,.panel-head,.chart-head,.foot{justify-content:space-between}
+header .wrap{min-height:77px;gap:14px}
+.brand{font-size:24px;letter-spacing:-.9px;gap:10px;font-weight:650}
+.brand svg{color:var(--blue)}
+.brand span{border-left:1px solid #3a424c;padding-left:17px;margin-left:7px;letter-spacing:0;font-size:14px;font-weight:450;color:var(--dim)}
+.links{gap:26px;font-size:14px}
+.links a{color:var(--silver)}.links a:hover{color:white}
+main{padding-top:41px}
+.layout{display:grid;grid-template-columns:242px minmax(0,1fr);gap:clamp(34px,4.2vw,72px);align-items:start}
+.column-head{padding:0 10px 12px;color:var(--dim);font-size:14px;font-weight:500}
+.study{position:relative;width:100%;padding:15px 11px;gap:13px;border-radius:8px;line-height:1.35;margin-bottom:4px;color:#dfe6ee}
+.study strong{font-weight:550;display:block;font-size:16px;letter-spacing:-.24px}
+.study small{display:block;color:var(--dim);font-size:13px;margin-top:3px}
+.study svg{color:#a0aebb}
+.study[aria-current=true]{background:#1c2d40;color:var(--blue)}
+.study[aria-current=true] svg{color:var(--blue)}
+.study[aria-current=true] small{color:#b6c8dc}
+.study[aria-current=true]:after{content:"";position:absolute;left:0;top:17px;bottom:17px;border-radius:3px;width:3px;background:var(--blue)}
+.study:hover:not([aria-current=true]){background:var(--surface)}
+.side p{font-size:14px;color:var(--dim);line-height:1.55;border-top:1px solid var(--line);padding:16px 3px 0;margin-top:18px}
+.choose{display:none}
+.panel-head{gap:18px;align-items:flex-start}
+h1,h2{font-weight:600;letter-spacing:-.045em;line-height:1.14;text-wrap:balance}
+h1{font-size:clamp(28px,3vw,41px);max-width:27ch}
+.report{padding:10px 15px;gap:10px;background:#9bd0fd;color:#0f2437;border-radius:7px;font-size:14px;font-weight:600;white-space:nowrap;margin-top:3px}
+.report:hover{background:#b4dffe;text-decoration:none}
+#intro{max-width:69ch;color:#b9c5d1;font-size:16px;margin-top:13px}
+figure{background:var(--surface);border:1px solid #343e4a;border-radius:13px;margin-top:25px;padding:21px 24px 17px}
+.chart-head{gap:10px;flex-wrap:wrap}
+#measure{font-size:16px;letter-spacing:-.2px;font-weight:550;line-height:1.45}
+#units{color:var(--dim);display:block;font-size:13px;margin-top:3px}
+#versions{display:inline-flex;align-items:stretch;padding:3px;border-radius:8px;border:1px solid #36414e;background:#101419;max-width:100%}
+.option{padding:7px 12px;font-size:13px;font-weight:520;border-radius:5px;color:var(--dim);line-height:1.35;justify-content:center;text-align:center}
+.option[aria-pressed=true]{color:#eaf3fb;background:#303a47;box-shadow:0 1px 3px #0005}
+.option:hover{color:white}
+.legend{gap:clamp(15px,3vw,45px);flex-wrap:wrap;padding-top:21px}
+.key{color:var(--silver);gap:8px;font-size:14px}
+.key b{font-weight:570;font-size:21px;letter-spacing:-.02em}
+.key:nth-child(2){color:var(--blue)}
+#graph{position:relative;margin:8px 0 0;touch-action:pan-y;cursor:crosshair}
+#graph svg{width:100%;height:auto;overflow:visible}
+#graph text{font:11.5px var(--mono);fill:#acb9c7}
+#graph .scale{stroke:#343f49;stroke-width:1}
+#graph .stem{stroke:#55718f;stroke-width:1.7}
+#graph .first{fill:#151c24;stroke:var(--silver);stroke-width:1.8}
+#graph .second{fill:var(--blue);stroke:#122639;stroke-width:1.2}
+#graph .inspect .stem{stroke:var(--blue);stroke-width:2.4}
+#graph .inspect .first{stroke:white}
+#cursor{fill:#8bcbff21}
+.read{gap:10px 19px;flex-wrap:wrap;padding:6px 0 0;font-size:13px;color:var(--dim)}
+.read label{display:flex;align-items:center;gap:8px;flex:1;min-width:132px}
+.read input{accent-color:var(--blue);cursor:pointer;height:26px;width:100%;max-width:190px;min-width:58px;margin:0}
+.read output{font-size:13px;color:var(--silver);font-variant-numeric:tabular-nums}
+.read output strong{color:var(--text);font-weight:600}
+#caption{border-top:1px solid #303944;padding-top:13px;margin-top:12px;color:var(--dim);font-size:13px;line-height:1.5}
+#finding{font-size:18px;margin:22px 0 8px;line-height:1.45;letter-spacing:-.19px;max-width:75ch}
+#limit{color:#b3c0cd;max-width:84ch;line-height:1.55;font-size:15px}
+.references{gap:18px;flex-wrap:wrap;margin-top:15px;font-size:14px}.references a{display:inline-flex;align-items:center;gap:7px}
+#compare{border-top:1px solid var(--line);padding:36px 0 25px;margin-top:52px;scroll-margin-top:12px}
+h2{font-size:28px;letter-spacing:-.033em}
+#compare>p{margin-top:9px;color:var(--dim);max-width:80ch;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:21px}
+td,th{padding:16px 20px 16px 0;text-align:left;vertical-align:top;line-height:1.5;border-bottom:1px solid var(--line)}
+thead th{font-weight:500;color:var(--dim);font-size:13px;padding:8px 0}
+th[scope=row]{white-space:nowrap;width:18%;font-weight:550}
+td:nth-child(2){width:34%}td:nth-child(3){width:37%;color:#b6c1ce}
+th:last-child,td:last-child{padding-right:0;text-align:right}
+td a{white-space:nowrap;font-size:14px}
+#about{margin-bottom:38px;scroll-margin:20px}
+summary{cursor:pointer;display:flex;align-items:center;gap:10px;font-weight:550;list-style:none;padding-block:9px}
+summary::-webkit-details-marker{display:none}
+summary:before{content:"+";font:22px var(--mono);color:var(--blue)}
+details[open] summary:before{content:"−"}
+details p{max-width:83ch;font-size:15px;color:var(--dim);margin-top:11px}
+details p b{color:var(--text);font-weight:500}
+footer{border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
+footer .wrap{gap:22px;padding:20px 0 36px}
+[hidden]{display:none!important}
+@media(max-width:1050px){
+.layout{grid-template-columns:205px minmax(0,1fr);gap:28px}.study{gap:9px;padding-inline:9px}.study strong{font-size:15px}.study small{font-size:12px}
+figure{padding:17px}.panel-head{gap:10px}.report{padding:10px;font-size:13px}
+}
+@media(max-width:850px){
+.layout{display:block}.side nav,.side .column-head,.side p{display:none}.choose{display:flex;gap:15px;margin-bottom:23px}
+.choose label{font-size:14px;color:var(--dim)}
+.choose select{display:block;padding:9px;border-radius:7px;border:1px solid #404a56;background:var(--surface);flex:1;max-width:350px;min-width:0}
+main{padding-top:22px}.brand span{display:none}.wrap{width:min(92vw,730px)}
+header .wrap{min-height:62px}h1{font-size:30px}
+#compare{margin-top:40px;padding-top:25px}table,tbody,tr,th,td{display:block}thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}tr{padding:17px 0;border-bottom:1px solid var(--line)}
+th,td,td:last-child{padding:0;border-bottom:none;text-align:left}
+th[scope=row]{font-size:17px}td:nth-child(2),td:nth-child(3),th[scope=row]{width:100%}td{margin-top:6px}td:nth-child(3):before{content:"Limit · ";color:#d8e0e8}
+}
+@media(max-width:560px){
+.wrap{width:calc(100% - 34px)}.links{gap:13px;font-size:13px}.brand{font-size:20px;gap:7px}.brand svg{width:30px}
+#dataGuide{display:none}h1{font-size:29px;letter-spacing:-.04em}
+#panel{display:grid;grid-template-columns:minmax(0,1fr)}.panel-head{display:contents}h1{grid-row:1}#intro{grid-row:2;font-size:15px;margin-top:10px}
+.report{grid-row:6;justify-self:start;margin:17px 0 0;font-size:14px;padding:10px 14px}
+figure{padding:15px;margin-top:20px;grid-row:3}#finding{grid-row:4;font-size:17px;margin-top:18px}#limit{grid-row:5;font-size:14px}
+#versions{width:100%}.option{flex:1;padding:8px 4px;min-height:34px}
+.legend{gap:10px 21px;padding-top:16px}.key{display:grid;grid-template-columns:auto 1fr;gap:2px 6px;font-size:13px}
+.key b{grid-column:2;font-size:19px}
+#caption,.read output{font-size:12.5px}.read{gap:8px}.read output{width:100%}.read input{max-width:none}
+#graph{margin:3px -4px 0}.references{gap:12px}.references a{font-size:13px}
+footer .wrap{flex-direction:column;align-items:flex-start;gap:4px}
+}
+@media(prefers-reduced-motion:no-preference){a,button{transition:background .12s,color .12s}}
+@media print{body{color:black;background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact}header,.side,.links,.report,.read,.references,footer{display:none}figure{color:white;break-inside:avoid}.layout{display:block}#intro,#limit,#compare>p,td:nth-child(3),details p,th a,thead th{color:#233544}}
+</style>
+</head>
+<body>
+<a href="#panel" class="skip">Skip to study</a>
+<header><div class="wrap">
+<div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+<path d="M3 19H8L12 8L17 32L22 4L26 28L30.5 18H37"/><path stroke-opacity=".45" d="M3 28C9 28 11 22 17 22S24 11 31 11H37"/></svg>Signal Lab<span>Filtering experiments</span></div>
+<nav class="links" aria-label="Page"><a href="#compare">Compare studies</a><a href="#about" id="dataGuide">How to read</a></nav>
+</div></header>
+<main class="wrap">
+<div class="layout" id="workspace">
+<aside class="side">
+<div class="column-head">Studies</div>
+<nav aria-label="Study" id="nav"></nav>
+<div class="choose"><label for="picker">Study</label><select id="picker"></select></div>
+<p>Choose a study and switch the test to see which conclusions hold up.</p>
+</aside>
+<article id="panel" tabindex="-1" aria-labelledby="question">
+<div class="panel-head"><h1 id="question"></h1><a id="report" class="report" href="fair-price/index.html"><span>Open report</span><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a></div>
+<p id="intro"></p>
+<figure>
+<div class="chart-head"><div><h2 id="measure"></h2><span id="units"></span></div><div id="versions" role="group" aria-label="Choose a test">
+<button class="option" type="button" value="0"></button><button class="option" type="button" value="1"></button>
+</div></div>
+<div class="legend" id="legend"></div>
+<div id="graph"></div>
+<div class="read"><label>Inspect <input type="range" min="0" value="0" id="inspect" aria-label="Inspect a pair of results"></label><output id="pair" for="inspect"></output></div>
+<figcaption id="caption"></figcaption>
+</figure>
+<p id="finding" aria-live="polite"></p>
+<p id="limit"></p>
+<nav class="references" id="refs" aria-label="Supporting files"></nav>
+</article>
+</div>
+<noscript><style>#workspace{display:none}</style><p>Use the project links below for the reports. JavaScript enables the interactive charts.</p></noscript>
+<section id="compare" aria-labelledby="compareHeading">
+<h2 id="compareHeading">Compare the five studies</h2>
+<p>Each study asks a different question. Compare methods within a row, since the units and datasets change across studies.</p>
+<table><thead><tr><th>Study</th><th>Main result</th><th>Where it breaks down</th><th>Evidence</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="fair-price/index.html">Fair price</a></th><td>Waiting for confirmation reduced mean absolute error from 0.1124 to 0.0949 in simulation.</td><td>Large misses cost more under squared error. The moving average wins on that measure.</td><td><a href="fair-price/runs.csv">Test runs</a></td></tr>
+<tr><th scope="row"><a href="market-regimes/index.html">Market regimes</a></th><td>A two-state model lowered the simulated Brier score from 0.0872 to 0.0611.</td><td>When both states grew 70% more volatile, rolling variance did better.</td><td><a href="market-regimes/runs.csv">Test runs</a></td></tr>
+<tr><th scope="row"><a href="blood-filters/README.md">Blood filters</a></th><td>With 65,536 synthetic readings in one call, the clipped Blood filter ran 2.20× as fast as Python on one Mac.</td><td>Calling the filter for each reading reversed the result. Python ran about 4.5× as fast.</td><td><a href="blood-filters/results/timings.json">Timings</a></td></tr>
+<tr><th scope="row"><a href="economic-filter/results/RESULTS.md">French inflation</a></th><td>Pausing on a large change cut mean peak distortion from 2.078 to 0.330 percentage points.</td><td>After a lasting change, the response took an average of 1.78 months instead of 1.00.</td><td><a href="economic-filter/results/trials.csv">Trials</a></td></tr>
+<tr><th scope="row"><a href="data-quality/results/RESULTS.md">Quote quality</a></th><td>A decision tree detected 37 more simulated faults than fixed rules on 12,000 rows.</td><td>It raised 45 more false alerts and missed all 141 injected stale prices in the test set.</td><td><a href="data-quality/results/validation.csv">Validation</a></td></tr>
+</tbody></table>
+</section>
+<details id="about"><summary>How to read the charts</summary>
+<p><b>Read one pair at a time.</b> A silver circle and blue diamond share a test case. Use the slider or arrow keys to inspect both numbers. Where the methods tie, the two marks overlap. The chart scale can change with the selected test.</p>
+<p><b>Read the unit first.</b> For error, time and delay, smaller is better. For fault detection, higher is better, but remember to count false alarms. Numbers above each plot summarize the full test.</p>
+<p><b>Check the source.</b> The plots use saved runs, with no live feeds. The inflation study adds artificial changes to Eurostat’s published French HICP series. The other plots use simulations, including real timings for synthetic workloads. The fair-price report also describes a small, separate cross-venue check.</p>
+<p>Inflation input © European Union, Eurostat. The simulated changes and conclusions are the project’s own. See the <a href="economic-filter/README.md">data notes and attribution</a>. All five studies are educational and give no investment advice.</p>
+</details>
+</main>
+<footer><div class="wrap"><span>Signal Lab</span><span>Student research with reproducible experiments</span></div></footer>
+<script>
+'use strict';
+const results={"fair-price":[{"points":[[0.1123024,0.1139709,0.1238445,0.1124154,0.1121421,0.1049629,0.1099354,0.1176076,0.1174096,0.1088987,0.1123225,0.1086163,0.1186428,0.1053394,0.1153108,0.1117543,0.1042335,0.1097646,0.1142723,0.1081364,0.1155109,0.118726,0.112476,0.1175577,0.1146044,0.1124452,0.1119375,0.1142511,0.1160624,0.1089621,0.1039276,0.1103505,0.1172,0.1121686,0.1143177,0.1076635,0.1156836,0.1016783,0.1173739,0.111082],[0.0965373,0.1002045,0.1021578,0.0937443,0.0918616,0.0854128,0.0937835,0.0933446,0.0981095,0.0965059,0.0970151,0.0866402,0.1037331,0.0873792,0.1021835,0.092845,0.0854046,0.0950705,0.0977068,0.0900791,0.1053813,0.0975552,0.0992678,0.1019574,0.0914047,0.0954789,0.0925109,0.0954285,0.0999544,0.0900363,0.0857146,0.0937923,0.1017076,0.0900802,0.0960188,0.090229,0.0984957,0.0845548,0.0987823,0.0963415]],"values":[0.112396535,0.0948602775],"labels":["100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120","121","122","123","124","125","126","127","128","129","130","131","132","133","134","135","136","137","138","139"],"unit":"Seed"},{"points":[[0.1701904,0.1746019,0.1911297,0.1669482,0.1756329,0.1574309,0.1621885,0.1742763,0.1789262,0.1663267,0.1660816,0.1620542,0.1807088,0.161806,0.1702852,0.1596532,0.159558,0.1659793,0.175257,0.155285,0.1680234,0.1776063,0.1699199,0.1768433,0.1693887,0.1793969,0.1728501,0.1733663,0.1726513,0.1562406,0.1530194,0.1623953,0.1742332,0.1723789,0.1730577,0.1573203,0.1790934,0.1527052,0.1778029,0.1649971],[0.1834802,0.1937552,0.2011538,0.1683832,0.1887594,0.1589804,0.1584006,0.170954,0.1901813,0.181615,0.1722376,0.1652507,0.2035135,0.1743268,0.1918555,0.1510944,0.154825,0.1839669,0.1865296,0.1526397,0.1812634,0.1872293,0.1904513,0.1945667,0.1605032,0.1982754,0.1787181,0.1772755,0.1712183,0.1619604,0.146291,0.1744437,0.1852395,0.1764525,0.1913069,0.1682826,0.1921408,0.1570301,0.1858196,0.1818518]],"values":[0.168940255,0.1773055725],"labels":["100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120","121","122","123","124","125","126","127","128","129","130","131","132","133","134","135","136","137","138","139"],"unit":"Seed"}],"market-regimes":[{"points":[[0.090374,0.0749614,0.083058,0.0638639,0.0941286,0.0784261,0.0547953,0.106027,0.091924,0.0780007,0.080691,0.0682484,0.0971125,0.0724141,0.0848662,0.0873795,0.0630547,0.079158,0.1114954,0.0977771,0.1060588,0.1022471,0.0909636,0.0780308,0.0904642,0.099427,0.0919262,0.1036324,0.0706425,0.0916233,0.1029456,0.0961505,0.0990926,0.0841405,0.0852467,0.0809454,0.0968144,0.0741308,0.0941051,0.0900856],[0.0694119,0.0472425,0.0594465,0.0400228,0.0637915,0.0609739,0.0442291,0.0812461,0.065761,0.0472662,0.0555341,0.0519249,0.0655096,0.0484728,0.0519909,0.0557958,0.04431,0.0485251,0.0782767,0.0780663,0.069313,0.0739966,0.0681317,0.0519875,0.0579659,0.0757383,0.0687346,0.0802749,0.0455013,0.0628275,0.079224,0.076193,0.0722758,0.0467772,0.0547896,0.0595376,0.0711538,0.0529153,0.0633922,0.0536966]],"values":[0.087160725,0.0610556025],"labels":["100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120","121","122","123","124","125","126","127","128","129","130","131","132","133","134","135","136","137","138","139"],"unit":"Seed"},{"points":[[0.2495475,0.2185227,0.230143,0.2265899,0.1832933,0.1728239,0.1851616,0.2213395,0.1899156,0.1804671,0.2044189,0.1764925,0.2141904,0.2221228,0.1881362,0.1751446,0.1803206,0.1718079,0.1526577,0.1956433,0.2091329,0.1869885,0.2246819,0.2115949,0.2227642,0.2025194,0.180792,0.1799067,0.25309,0.1969535,0.208128,0.1858325,0.2254007,0.1712234,0.2143696,0.1759797,0.1793724,0.1580456,0.2250226,0.2339002],[0.2961396,0.2600864,0.2581709,0.2561821,0.1931217,0.1954346,0.2369342,0.252382,0.2100571,0.2069534,0.2567144,0.2052816,0.2489544,0.2603047,0.2090265,0.1984232,0.1967427,0.1863408,0.1582506,0.2140138,0.2429989,0.2047992,0.2563001,0.2356646,0.2478524,0.2313869,0.1818728,0.2047116,0.2898525,0.2220829,0.2219747,0.2003342,0.2480406,0.2077759,0.2412745,0.2109447,0.1920986,0.1693419,0.2453012,0.2720321]],"values":[0.1996109425,0.225653875],"labels":["100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120","121","122","123","124","125","126","127","128","129","130","131","132","133","134","135","136","137","138","139"],"unit":"Seed"}],"blood-filters":[{"points":[[7.237542,7.266958,6.979083,7.662958,7.656,7.20525,7.463833,9.753583,9.084291,7.802375],[3.3985,4.667375,3.196875,3.161,3.183167,3.290041,3.365083,3.154458,4.777916,3.346084]],"values":[7.5599,3.3181],"labels":["1","2","3","4","5","6","7","8","9","10"],"unit":"Round"},{"points":[[23.439334,23.689833,23.684833,23.794042,23.479542,23.578333,23.711875,23.43175,23.376833,23.497958],[104.742625,104.782167,107.847166,108.76625,104.291209,105.204583,106.025625,105.038417,105.602583,105.325625]],"values":[23.5381,105.2651],"labels":["1","2","3","4","5","6","7","8","9","10"],"unit":"Round"}],"economic-filter":[{"points":[[2.0784285,2.0784285,2.0784285,2.0784285,2.0784285,2.0784285,2.0784285,2.0784285],[0.1731265,0.16442658333333335,0.2519407083333333,0.34987466666666667,0.5786383541666666,0.5619136041666667,0.309115625,0.19476614285714286]],"values":[2.0784285,0.33001973076923075],"labels":["2018","2019","2020","2021","2022","2023","2024","2025"],"unit":"Year"},{"points":[[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],[1.8958333333333333,1.7916666666666667,1.7708333333333333,1.875,1.7083333333333333,1.6458333333333333,1.7916666666666667,1.75]],"values":[1.0,1.7802197802197801],"labels":["2018","2019","2020","2021","2022","2023","2024","2025"],"unit":"Year"}],"data-quality":[{"points":[[0.0,74.10714285714286,47.41379310344828,100.0,100.0,100.0,100.0],[0.0,68.75,84.48275862068965,100.0,100.0,100.0,100.0]],"values":[52.66393442622951,60.24590163934426],"labels":["Stale","Wide","Biased","Crossed","Empty","Reordered","Unit"],"unit":"Fault","ratios":[["0/141","83/112","55/116","42/42","31/31","22/22","24/24"],["0/141","77/112","98/116","42/42","31/31","22/22","24/24"]]},{"points":[[14.285714285714286,83.87096774193549,32.0,100.0,100.0,100.0,100.0],[0.0,58.064516129032256,76.0,100.0,100.0,100.0,100.0]],"values":[50.427350427350426,47.863247863247864],"labels":["Stale","Wide","Biased","Crossed","Empty","Reordered","Unit"],"unit":"Fault","ratios":[["6/42","26/31","8/25","7/7","6/6","3/3","3/3"],["0/42","18/31","19/25","7/7","6/6","3/3","3/3"]]}]};
+
+const studies = [
+ {slug:'fair-price',name:'Fair price',short:'Quote noise and jumps',mark:'M2 14h5l3-10 4 17 3-9h5',
+ question:'Is this a bad quote or a real jump?',
+ intro:'Both can look identical at the first tick. Compare an exponential moving average with a filter that waits for a second large move before accepting a jump.',
+ methods:['EMA','Confirm'],report:'index.html',refs:[['Method','README.md'],['Runs','runs.csv'],['Source','estimate.py']],
+ caption:'Each pair is one of 40 simulated paths, with 810 scored ticks per path. The numbers above are averages across paths.',
+ limit:'The hidden price is known only in simulation. On 83 separate paired observations from public venues, the raw quote tracked the other venue most closely. Neither venue provides ground truth.',
+ tests:[
+ ['Average error','Mean absolute error','Price points, lower is better',4,.08,.13,.01,2,'Waiting cut average error by 15.6%. The same filter made the largest mistake at the first tick of a genuine jump.'],
+ ['Large misses','Root mean square error','Price points, lower is better',4,.14,.22,.02,2,'The moving average wins when big misses matter more. Squaring the errors before averaging gives large misses more weight.']]},
+ {slug:'market-regimes',name:'Market regimes',short:'Changes in volatility',mark:'M2 16h6V6h9v10h5M2 20h20',
+ question:'How volatile is the market now?',
+ intro:'A hidden Markov model (HMM) remembers how often quiet and active periods switch. A rolling estimate uses only the variance of the last five returns.',
+ methods:['Rolling','HMM'],report:'index.html',refs:[['Method','README.md'],['Runs','runs.csv'],['Source','regimes.py']],
+ caption:'Each pair is one of 40 held-out simulations. The Brier score averages squared differences between the estimated chance of activity and the true 0 or 1 label.',
+ limit:'Only the simulator provides the true state. Both states have zero mean, so this test says nothing about the direction of the next price move.',
+ tests:[
+ ['Original scale','Brier score','Mean squared probability error, lower is better',4,.03,.12,.03,2,'The HMM made fewer false alarms on quiet ticks, 5.3% versus 9.4%. Both methods took about 1.6 ticks to detect a lasting active period.'],
+ ['Higher volatility','Brier score','Mean squared probability error, lower is better',4,.15,.30,.05,2,'Raising both standard deviations by 70% reverses the result. The HMM mistakes some of the larger quiet observations for a shift into the active state.']]},
+ {slug:'blood-filters',name:'Blood filters',short:'Native code and Python',mark:'m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18',
+ question:'When does native code run faster?',
+ intro:'Run the same clipped Kalman filter in Python and Blood, a compiled language. Each round handles 65,536 synthetic readings. Only the number of readings per call changes.',
+ methods:['Python','Blood'],report:'README.md',refs:[['Timings','results/timings.json'],['Repeat run','results/validation.json'],['Source','benchmark.py']],
+ caption:'Each pair is a timed round on the same Apple M5. Labels show median times. Speed ratios use the median of ten paired ratios, so dividing the two displayed medians can give a different number.',
+ limit:'All timed outputs matched. The test compares one pure Python loop with one native implementation on one computer. It excludes time spent waiting for a batch to fill.',
+ tests:[
+ ['One batch','Whole stream time','Milliseconds, lower is better',3,0,10,2,0,'Processing all readings in one call made Blood 2.20× as fast as Python. A second run gave 2.27×.'],
+ ['Single readings','Whole stream time','Milliseconds, lower is better',3,0,120,30,0,'When each reading crossed the language boundary separately, Python ran about 4.5× as fast as Blood. The call overhead mattered more than the filter arithmetic.']]},
+ {slug:'economic-filter',name:'French inflation',short:'Errors and real changes',mark:'M3 4v16h18M6 16l4-6 4 2 6-8M16 4h4v4',
+ question:'Should a large inflation change wait?',
+ intro:'Add a one-month spike or a lasting shift to France’s published inflation series. Compare a standard Kalman filter with one that pauses after a large surprise.',
+ methods:['Kalman','Guarded'],report:'results/RESULTS.md',refs:[['Chart','results/paired.svg'],['Data notes','README.md'],['Trials','results/trials.csv']],
+ caption:'Pairs show means by starting year. The overall means weight all 364 cases equally. The last year covers January through July. The monthly starting dates overlap.',
+ limit:'The original series comes from Eurostat. The interventions are artificial. The test measures reactions to known changes and cannot establish the true rate of inflation.',
+ tests:[
+ ['Brief spike','Mean peak distortion','Percentage points, lower is better',3,0,2.4,.6,1,'Waiting greatly reduced the effect of a one-month error. A trailing median also performed well, with 0.391 percentage points of mean peak distortion.'],
+ ['Lasting shift','Time to reach 80% of a shift','Months from the first changed reading, lower is better',2,0,2,.5,1,'Confirmation added 0.78 months of delay on average. A trailing median reached the target in 1.09 months, close to the ordinary filter.']]},
+ {slug:'data-quality',name:'Quote quality',short:'Detection and false alerts',mark:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6M10 6v5m0 2v.1',
+ question:'Which quotes need a second look?',
+ intro:'Fixed rules and a small decision tree flag suspicious quotes. Both start with the same checks for invalid values. Compare how often they catch each type of injected fault.',
+ methods:['Rules','Tree'],report:'results/RESULTS.md',refs:[['Method','README.md'],['Thresholds','results/validation.csv'],['Example','examples/review.csv']],
+ caption:'Each pair gives the share of faults caught in one category. Overall recall counts all injected faults together. Each split has 12,000 simulated quotes. Inspect a category for exact counts.',
+ limit:'Several factors change together in the stress run. The separate comparison against tuned rules is close. On the ordinary test the tree caught one fewer fault with 15 fewer false alarms.',
+ tests:[
+ ['Ordinary test','Recall by fault type','Percent of faults detected, higher is better',1,0,100,25,0,'The tree caught 294 of 488 faults. Fixed rules caught 257. Both missed every stale price, since repeated quotes can also be legitimate.'],
+ ['Stress test','Recall by fault type','Percent of faults detected, higher is better',1,0,100,25,0,'Faults became rarer and ordinary prices noisier. Only 56 of 576 tree alerts were correct, giving 9.7% precision. Review workload rose despite fewer errors.']]}
+];
+const $=id=>document.getElementById(id);
+let project=studies[0], mode=0, selected=0, axis;
+const options=[...document.querySelectorAll('.option')];
+function place(name,value){$(name).textContent=value}
+function current(){return results[project.slug][mode]}
+function fmt(v){return v.toFixed(project.tests[mode][3])+(project.slug==='data-quality'?'%':'')}
+function marker(i,x,y){
+ const scale=Math.min(1,axis.step/13);
+ const art=i===0?'<circle class="first" r="4.3"/>':'<path class="second" d="M0 -5.3L5.3 0 0 5.3 -5.3 0Z"/>';
+ return '<g transform="translate('+x+' '+y+') scale('+Math.max(.5,scale)+')">'+art+'</g>';
+}
+function showPair(i){
+ const d=current();
+ selected=Math.max(0,Math.min(d.labels.length-1,i));
+ $('inspect').value=selected;
+ const title=d.unit+' '+d.labels[selected];
+ const values=project.methods.map((m,j)=>m+' '+(d.ratios?d.ratios[j][selected]:fmt(d.points[j][selected]))).join('  ·  ');
+ $('pair').innerHTML='<strong>'+title+'</strong> &nbsp; '+values;
+ $('inspect').setAttribute('aria-valuetext',title+', '+values);
+ const active=$('graph').querySelector('.inspect');
+ if(active)active.classList.remove('inspect');
+ $('pair'+selected).classList.add('inspect');
+ const x=axis.start+axis.step*selected;
+ $('cursor').setAttribute('x',x-axis.band/2);
+}
+function plot(){
+ const width=Math.max(200,$('graph').clientWidth), compact=width<550;
+ const height=compact?207:225, top=13, bottom=height-31, left=compact?39:45;
+ const d=current(), [_,measure,units,digits,lo,hi,inc,decimals]=project.tests[mode];
+ const n=d.labels.length, step=(width-left-6)/n, start=left+step/2;
+ axis={width,step,start,band:Math.min(step,31)};
+ const y=v=>bottom-(v-lo)*(bottom-top)/(hi-lo);
+ let svg='<svg role="img" aria-label="'+measure+'. '+units+'. Use the inspect control for individual values." viewBox="0 0 '+width+' '+height+'"><rect id="cursor" y="6" rx="3" height="'+(bottom-top+14)+'" width="'+axis.band+'"/>';
+ for(let k=0;k<=Math.round((hi-lo)/inc);k++){
+  const value=lo+k*inc;
+  svg+='<path class="scale" d="M'+left+' '+y(value)+' H'+(width-3)+'"/><text text-anchor="end" x="'+(left-8)+'" y="'+(y(value)+4)+'">'+value.toFixed(decimals)+'</text>';
+ }
+ for(let i=0;i<n;i++){
+  const x=i*step+start,a=y(d.points[0][i]),b=y(d.points[1][i]);
+  svg+='<g id="pair'+i+'"><path class="stem" d="M'+x+' '+a+'V'+b+'"/>'+marker(0,x,a)+marker(1,x,b)+'</g>';
+  const fault=d.unit==='Fault', tick=d.labels[i];
+  const short=fault&&step<78?['Stale','Wide','Bias','Cross','Empty','Order','Unit'][i]:tick;
+  const label=step<42&&fault?['St.','Wide','Bias','Cr.','Emp.','Ord.','Unit'][i]:short;
+  const stride=n===40?(compact?10:5):d.unit==='Year'&&step<40?2:1;
+  if((i%stride===0&&(n===40?i<n-stride+1:true))||(n===40&&i===n-1)){
+   const anchor=i===n-1&&step<30?'end':'middle';
+   svg+='<text x="'+(anchor==='end'?Math.min(width-1,x+6):x)+'" y="'+(height-7)+'" text-anchor="'+anchor+'">'+label+'</text>';
+  }
+ }
+ $('graph').innerHTML=svg+'</svg>';
+ showPair(selected);
+}
+function render(){
+ const p=project,d=current(),test=p.tests[mode],url=p.slug+'/';
+ place('question',p.question);place('intro',p.intro);place('caption',p.caption);
+ place('limit',p.limit);place('finding',test[8]);place('measure',test[1]);place('units',test[2]);
+ $('report').href=url+p.report;
+ $('report').querySelector('span').textContent=p.report.endsWith('.html')?'Open report':p.report==='README.md'?'Study notes (.md)':'Results (.md)';
+ $('report').setAttribute('aria-label',$('report').textContent.trim()+' for '+p.name);
+ $('refs').innerHTML=p.refs.map(([name,href])=>'<a href="'+url+href+'">'+name+'</a>').join('');
+ $('legend').innerHTML=p.methods.map((method,j)=>'<div class="key"><svg width="15" height="15" aria-hidden="true" fill="none">'+(j?'<path d="M7.5 1 14 7.5 7.5 14 1 7.5z" fill="currentColor"/>':'<circle cx="7.5" cy="7.5" r="5" stroke="currentColor" stroke-width="2"/>')+'</svg>'+method+' <b>'+fmt(d.values[j])+'</b></div>').join('');
+ $('inspect').max=d.labels.length-1;
+ options.forEach((b,j)=>{b.textContent=p.tests[j][0];b.setAttribute('aria-pressed',j===mode)});
+ $('nav').querySelectorAll('button').forEach(x=>x.setAttribute('aria-current',x.value===p.slug));
+ $('picker').value=p.slug;
+ plot();
+}
+function choose(slug){
+ project=studies.find(s=>s.slug===slug)||studies[0];mode=0;
+ selected=project.slug==='data-quality'?0:Math.floor(current().labels.length/2);
+ render();
+}
+$('nav').innerHTML=studies.map(s=>'<button type="button" class="study" value="'+s.slug+'"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+s.mark+'"/></svg><span><strong>'+s.name+'</strong><small>'+s.short+'</small></span></button>').join('');
+$('picker').innerHTML=studies.map(s=>'<option value="'+s.slug+'">'+s.name+'</option>').join('');
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)choose(b.value)};
+$('picker').onchange=e=>choose(e.target.value);
+options.forEach(b=>b.onclick=()=>{mode=+b.value;render()});
+$('inspect').oninput=e=>showPair(+e.target.value);
+function locate(e){const rect=$('graph').getBoundingClientRect();showPair(Math.round(((e.clientX-rect.left)*axis.width/rect.width-axis.start)/axis.step))}
+$('graph').onpointermove=e=>{if(e.pointerType==='mouse')locate(e)};
+$('graph').onpointerdown=locate;
+$('dataGuide').onclick=()=>$('about').open=true;
+if(location.hash==='#about')$('about').open=true;
+choose(location.hash.slice(1));
+let resize;
+window.addEventListener('resize',()=>{cancelAnimationFrame(resize);resize=requestAnimationFrame(plot)});
+
+</script></body></html>
