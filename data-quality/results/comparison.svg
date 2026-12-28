@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="930" height="416" viewBox="0 0 930 416">
+<title>Quote review under two synthetic market settings</title>
+<desc>Tree precision falls from 82.4 percent in the held-out test to 9.7 percent under stress. Recall falls from 60.2 to 47.9 percent.</desc>
+<rect width="930" height="416" rx="14" fill="#121e2c"/>
+<g font-family="sans-serif" fill="#edf2f6">
+<text x="34" y="46" font-size="21" font-weight="bold">Can the review queue be trusted?</text>
+<circle cx="594" cy="40" r="6" fill="#70d5c6"/>
+<text x="608" y="45" font-size="16">Precision</text>
+<circle cx="750" cy="40" r="6" fill="#f7b380"/>
+<text x="764" y="45" font-size="16">Recall</text>
+<text x="35" y="96" font-size="18" font-weight="bold">Held-out test</text>
+<path d="M110.0 120v235" stroke="#304050"/>
+<text x="110.0" y="382" font-size="13" text-anchor="middle" fill="#bdcbd9">0%</text>
+<path d="M178.75 120v235" stroke="#304050"/>
+<text x="178.75" y="382" font-size="13" text-anchor="middle" fill="#bdcbd9">25%</text>
+<path d="M247.5 120v235" stroke="#304050"/>
+<text x="247.5" y="382" font-size="13" text-anchor="middle" fill="#bdcbd9">50%</text>
+<path d="M316.25 120v235" stroke="#304050"/>
+<text x="316.25" y="382" font-size="13" text-anchor="middle" fill="#bdcbd9">75%</text>
+<path d="M385.0 120v235" stroke="#304050"/>
+<text x="385.0" y="382" font-size="13" text-anchor="middle" fill="#bdcbd9">100%</text>
+<text x="35" y="160" font-size="16">Rules</text>
+<rect x="110" y="137" height="12" width="257.00" fill="#70d5c6" rx="2"/>
+<text x="375.00" y="148" font-size="13" fill="#70d5c6">93.5%</text>
+<rect x="110" y="158" height="12" width="144.83" fill="#f7b380" rx="2"/>
+<text x="262.83" y="169" font-size="13" fill="#f7b380">52.7%</text>
+<text x="35" y="240" font-size="16">Tuned</text>
+<rect x="110" y="217" height="12" width="217.49" fill="#70d5c6" rx="2"/>
+<text x="335.49" y="228" font-size="13" fill="#70d5c6">79.1%</text>
+<rect x="110" y="238" height="12" width="166.24" fill="#f7b380" rx="2"/>
+<text x="284.24" y="249" font-size="13" fill="#f7b380">60.5%</text>
+<text x="35" y="320" font-size="16">Tree</text>
+<rect x="110" y="297" height="12" width="226.47" fill="#70d5c6" rx="2"/>
+<text x="344.47" y="308" font-size="13" fill="#70d5c6">82.4%</text>
+<rect x="110" y="318" height="12" width="165.68" fill="#f7b380" rx="2"/>
+<text x="283.68" y="329" font-size="13" fill="#f7b380">60.2%</text>
+<text x="487" y="96" font-size="18" font-weight="bold">Stress test</text>
+<path d="M562.0 120v235" stroke="#304050"/>
+<text x="562.0" y="382" font-size="13" text-anchor="middle" fill="#bdcbd9">0%</text>
+<path d="M630.75 120v235" stroke="#304050"/>
+<text x="630.75" y="382" font-size="13" text-anchor="middle" fill="#bdcbd9">25%</text>
+<path d="M699.5 120v235" stroke="#304050"/>
+<text x="699.5" y="382" font-size="13" text-anchor="middle" fill="#bdcbd9">50%</text>
+<path d="M768.25 120v235" stroke="#304050"/>
+<text x="768.25" y="382" font-size="13" text-anchor="middle" fill="#bdcbd9">75%</text>
+<path d="M837.0 120v235" stroke="#304050"/>
+<text x="837.0" y="382" font-size="13" text-anchor="middle" fill="#bdcbd9">100%</text>
+<text x="487" y="160" font-size="16">Rules</text>
+<rect x="562" y="137" height="12" width="22.60" fill="#70d5c6" rx="2"/>
+<text x="592.60" y="148" font-size="13" fill="#70d5c6">8.2%</text>
+<rect x="562" y="158" height="12" width="138.68" fill="#f7b380" rx="2"/>
+<text x="708.68" y="169" font-size="13" fill="#f7b380">50.4%</text>
+<text x="487" y="240" font-size="16">Tuned</text>
+<rect x="562" y="217" height="12" width="15.29" fill="#70d5c6" rx="2"/>
+<text x="585.29" y="228" font-size="13" fill="#70d5c6">5.6%</text>
+<rect x="562" y="238" height="12" width="192.74" fill="#f7b380" rx="2"/>
+<text x="762.74" y="249" font-size="13" fill="#f7b380">70.1%</text>
+<text x="487" y="320" font-size="16">Tree</text>
+<rect x="562" y="297" height="12" width="26.74" fill="#70d5c6" rx="2"/>
+<text x="596.74" y="308" font-size="13" fill="#70d5c6">9.7%</text>
+<rect x="562" y="318" height="12" width="131.62" fill="#f7b380" rx="2"/>
+<text x="701.62" y="329" font-size="13" fill="#f7b380">47.9%</text>
+</g></svg>
