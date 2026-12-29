@@ -20,6 +20,7 @@ class Tick:
     fresh: int
     stale: int
     update: tuple | None
+    latest: tuple | None
     repeat: tuple | None
 
 
@@ -55,8 +56,9 @@ def replay_clock(deliveries: Iterable[Delivery], ticks: int, alpha: float,
     """Group arrivals on [0, ticks) and process ties in increasing source order.
 
     The update path consumes every new source once and holds its output through
-    silence. The repeat path feeds the last available quote once per clock tick.
-    Both paths use the original per-observation filter parameters.
+    silence. The latest path takes only the newest fresh quote per batch. The
+    repeat path takes that same quote and feeds it again on every silent tick.
+    All three paths use the original per-observation filter parameters.
     """
     _check_clock(ticks)
     buckets = [[] for _ in range(ticks)]
@@ -71,8 +73,9 @@ def replay_clock(deliveries: Iterable[Delivery], ticks: int, alpha: float,
         buckets[d.arrival].append(d)
 
     update = _stepper(alpha, threshold)
+    latest = _stepper(alpha, threshold)
     repeat = _stepper(alpha, threshold)
-    source = estimate = None
+    source = estimate = single = None
     seen = {}
     rows = []
     for arrivals in buckets:
@@ -85,6 +88,8 @@ def replay_clock(deliveries: Iterable[Delivery], ticks: int, alpha: float,
             source = d.source
             estimate = update(d.price)
             fresh += 1
+        if fresh:
+            single = latest(seen[source])
         naive = repeat(seen[source]) if source is not None else None
-        rows.append(Tick(source, fresh, len(arrivals) - fresh, estimate, naive))
+        rows.append(Tick(source, fresh, len(arrivals) - fresh, estimate, single, naive))
     return rows

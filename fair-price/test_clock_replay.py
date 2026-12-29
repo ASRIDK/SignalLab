@@ -17,12 +17,13 @@ class ClockReplayTests(unittest.TestCase):
                 rows = replay_clock(feed, len(quotes), *PARAMS)
                 expected = replay(quotes, *PARAMS, delay=lag)
                 self.assertEqual([r.update for r in rows], expected)
+                self.assertEqual([r.latest for r in rows], expected)
                 self.assertEqual([r.repeat for r in rows], expected)
 
     def test_no_history(self):
         self.assertEqual(replay_clock([], 0, *PARAMS), [])
         self.assertEqual(replay_clock([], 3, *PARAMS),
-                         [Tick(None, 0, 0, None, None)] * 3)
+                         [Tick(None, 0, 0, None, None, None)] * 3)
 
     def test_silence_cannot_confirm_a_spike(self):
         feed = [Delivery(0, 0, 50.), Delivery(1, 1, 51.4), Delivery(3, 3, 50.)]
@@ -46,8 +47,23 @@ class ClockReplayTests(unittest.TestCase):
         self.assertEqual(rows, replay_clock(reversed(feed), 5, *PARAMS))
         new = list(online([50., 51., 51.2], *PARAMS))
         naive = list(online([50., 50., 51.2, 51.2], *PARAMS))
-        self.assertEqual(rows[3], Tick(3, 2, 1, new[-1], naive[2]))
-        self.assertEqual(rows[4], Tick(3, 0, 1, new[-1], naive[3]))
+        single = list(online([50., 51.2], *PARAMS))[-1]
+        self.assertEqual(rows[3], Tick(3, 2, 1, new[-1], single, naive[2]))
+        self.assertEqual(rows[4], Tick(3, 0, 1, new[-1], single, naive[3]))
+        self.assertAlmostEqual(rows[3].update[3], 51.1)
+        self.assertEqual(rows[3].latest[3], 50.)
+        self.assertEqual(rows[4].repeat[3], 51.2)
+
+    def test_equal_observed_price_but_different_evidence(self):
+        feed = [Delivery(0, 0, 50.), Delivery(1, 2, 51.4), Delivery(2, 2, 51.4)]
+        rows = replay_clock(feed, 4, *PARAMS)
+        for row in rows:
+            self.assertEqual(row.update[0], row.latest[0])
+            self.assertEqual(row.latest[0], row.repeat[0])
+        self.assertEqual(rows[2].update[3], 51.4)  # two genuine observations
+        self.assertEqual(rows[2].latest[3], 50.)
+        self.assertEqual(rows[3].latest[3], 50.)  # still only one
+        self.assertEqual(rows[3].repeat[3], 51.4)
 
     def test_later_receipts_cannot_change_an_earlier_tick(self):
         feed = [Delivery(1, 7, 42.), Delivery(3, 3, 54.), Delivery(0, 2, 50.),
