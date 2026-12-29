@@ -13,7 +13,7 @@ python3 -B estimate.py
 python3 -B -m unittest -v
 ~~~
 
-The first command rebuilds [the report](index.html), [800 path-level results](runs.csv) and [the summary](summary.json). Add the --out PATH option to choose a different output directory. The second runs eleven tests. All reported simulations use fixed seeds. The separate observation about two public venues remains a historical note when you regenerate the report.
+The first command rebuilds [the report](index.html), [800 original path-level results](runs.csv), [the original summary](summary.json) and [the timing study](timing.json). Add the `--out PATH` option to choose a different output directory. The second command runs the tests. All reported simulations use fixed seeds. The separate observation about two public venues remains a historical note when you regenerate the report.
 
 ## What happens at a tick
 
@@ -56,6 +56,46 @@ After the update, P becomes (1 − weight) × P_before. The confirmation rule bo
 
 Confirmation lowers MAE by 15.6% relative to the EMA. The paired difference is −0.01754 points with an interval of roughly −0.01845 to −0.01662. **It also produces larger occasional misses.** The EMA wins on RMSE. Confirmation is worst when a genuine jump first arrives. A three-tick observation lag lifts its MAE to 0.1672, and two consecutive bad quotes can fool it. Under higher noise the original Kalman filter edges ahead.
 
+## Irregular arrivals
+
+**29 December 2026.** A quote of 50 is followed by 51.40, then silence. If we pass 51.40 to the filter again, it sees two measurements and accepts the move. Yet only one large quote arrived. The original fixed-delay replay has no way to represent that silence.
+
+The [new replay](clock_replay.py) tracks when each quote was made and when it arrived. At each receipt tick it sorts that batch by source time and accepts only sources newer than the last one used. Two different sources with equal prices count as two observations. Late, older quotes cannot move the estimate backwards in time. Nothing rewrites a previously scored tick.
+
+The [timing experiment](timing.py) freezes the original EMA weight of 0.40 and threshold of 0.75. Seeds 200–239 give 40 new paths. All four scenarios use the same underlying prices for each seed. The first observation arrives immediately. After that, a separate random stream seeded with 10000 + path seed draws a 25% chance of omission and a uniform integer delay of 0–3 ticks. Each scenario activates neither, one or both disturbances. This keeps the loss and delay draws matched across scenarios.
+
+**What survives the gaps?** Process every fresh quote, then carry the estimate through silence. Score against the current hidden price on all 810 ticks after warm-up, including empty ticks. The interval resamples whole paired paths. A negative difference favors Confirm.
+
+| Feed | EMA MAE | Confirm MAE | Confirm − EMA, 95% interval | Confirm wins |
+|---|---:|---:|---:|---:|
+| Regular | 0.11106 | 0.09521 | −0.01687 to −0.01486 | 40/40 |
+| Dropouts | 0.12632 | 0.11441 | −0.01356 to −0.01030 | 40/40 |
+| Jitter | 0.14692 | 0.13691 | −0.01168 to −0.00856 | 39/40 |
+| Combined | 0.16172 | 0.15511 | −0.00844 to −0.00478 | 35/40 |
+
+With both disturbances, Confirm reduced MAE by 4.1%. Its RMSE was worse at 0.3029 versus 0.2749. We scored the 375 eligible jumps when the hidden price changed, even if the quote was still in transit. Mean absolute error at those ticks was 1.3720 versus 1.2553, giving each path equal weight.
+
+**Does ignoring repeats explain the gain?** There are two separate decisions. What happens when nothing arrives? What happens when several new quotes arrive together?
+
+| Policy | On an empty tick | On a burst | Combined Confirm MAE |
+|---|---|---|---:|
+| Repeat | Feed in the last quote again | Take the newest | 0.16328 |
+| Latest | Keep the last estimate | Take the newest | 0.16844 |
+| Update | Keep the last estimate | Process all fresh quotes in source order | 0.15511 |
+
+Removing repeats alone **increased** MAE by 0.00516. Preserving the rest of each batch then lowered it by 0.01333. The plain Kalman filter went the other way overall. Its MAE rose from 0.17678 with Repeat to 0.19086 with Update. All methods retain their original per-observation weights. A useful next test would scale process variance by elapsed source ticks and score on new paths.
+
+Including warm-up, the combined feed generated 33,600 source ticks. It dropped 8,416 quotes, delivered 47 beyond the horizon and rejected 4,238 older arrivals. The remaining 20,899 observations include 4,843 additional fresh quotes in batches. There were 17,544 ticks without a fresh quote. The filters saw the same latest raw price under every policy.
+
+To reproduce the 1,920 rows (4 feeds × 40 seeds × 3 policies × 4 methods) and refresh the separate explorer chart, run these commands from this directory.
+
+```sh
+python3 -B timing.py --out build/timing
+python3 -B timing_chart.py
+```
+
+The first command writes `timing_runs.csv` and `timing.json` into the chosen directory. The second refreshes only the irregular-feed data in the repository’s top-level `index.html`. The timing study uses synthetic inputs with delays independent of the price. It cannot establish how real market data behave during a disruption.
+
 ## Optional check against a second venue
 
 The [optional adapter](check_pairs.py) reads an existing, local CourtEdge sessions directory. It only prints counts and aggregated differences. Source snapshots are deliberately excluded.
@@ -85,4 +125,4 @@ One local run yielded 83 usable pairs from three sessions in 23 segments. The ra
 
 ## Limits and a next experiment
 
-The simulator gives the filters a simpler world than most real feeds. It uses isolated events, fixed baseline variance and a regular clock. A useful next test would vary the duration of a bad quote before choosing a rule and reserve new seeds for final evaluation. This is educational research about measurement. It offers no investment advice.
+The simulator gives the filters a simpler world than most real feeds. The underlying price still moves on a regular clock, even when arrivals are uneven. Shocks remain isolated and baseline variance is fixed. A useful stress test would make long delays more likely during large moves. This is educational research about measurement. It offers no investment advice.

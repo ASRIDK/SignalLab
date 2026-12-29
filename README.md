@@ -26,6 +26,8 @@ This runs the offline suites in separate processes and verifies the recorded Blo
 
 To try the first exercise, open [the fair-price replay](fair-price/index.html) locally. Stop at tick 16. The observations are identical in both scenarios. Move forward one tick and explain why the same action had different consequences.
 
+Then select **Irregular feed** in the [explorer](index.html). With missing and delayed quotes, the confirmation rule still reduced average absolute error on 35 of 40 new simulated paths. The reduction shrank from 14.3% on regular delivery to 4.1% on those same paths. [Compare three ways to handle a silent tick or a batch](fair-price/README.md#irregular-arrivals). The EMA still made smaller mistakes when the true price jumped.
+
 ## Does the native math hold up on other inputs?
 
 [Cross-check](crosscheck.py) runs the shared filters on the two studies’ own inputs. The Python and Blood v0.0.25 implementations reproduced the ordinary Kalman baseline for 312 French inflation observations and the exponential and Kalman baselines for 40 simulated price paths. The maximum absolute difference from the independent studies was below 8 × 10⁻¹⁵ over 67,512 estimates per backend. The tolerance was 10⁻¹⁰. Each path starts from a fresh filter.
