@@ -170,15 +170,18 @@ def twins(fitted):
 
 def write_output(folder):
     from report import render
+    import timing
     folder.mkdir(exist_ok=True, parents=True)
     data, rows = experiment()
+    clocks, _ = timing.study()
+    timing.write_summary(folder, clocks)
     (folder/"summary.json").write_text(json.dumps(data, indent=2, allow_nan=False)+"\n")
     with (folder/"runs.csv").open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=rows[0], lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
     example = twins((data["alpha"], data["threshold"]))
-    (folder/"index.html").write_text(render(data, example), encoding="utf-8")
+    (folder/"index.html").write_text(render(data, example, clocks), encoding="utf-8")
     print(f"EMA alpha {data['alpha']}, confirmation threshold {data['threshold']}")
     for case, values in data["cases"].items():
         print(case, " | ".join(f"{m} {v['mae']:.4f}" for m, v in values["scores"].items()))

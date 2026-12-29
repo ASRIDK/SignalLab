@@ -21,6 +21,13 @@ th,td{text-align:right;padding:10px;border-bottom:1px solid #d6dcda}th:first-chi
 tbody tr.focus{background:var(--wash);color:var(--ink);font-weight:600}.scroll{overflow-x:auto;max-width:100%}.scroll:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .gap{font:bold 20px/1.4 Georgia,serif;color:var(--ink);margin:12px 0 0}.read{font:13px/1.5 ui-monospace,Menlo,monospace;color:#344a4c}
 aside{padding:18px 22px;background:var(--wash);margin:24px 0 0;border-left:3px solid var(--ink)}a{text-underline-offset:3px}footer{padding:24px 0 40px;font-weight:500;font-size:12px}
+#timing figure{margin-top:20px}#timing fieldset{margin:0 0 12px;border:0;padding:0;min-width:0}
+#timing legend{font-weight:600;margin-bottom:8px;padding:0}
+.feeds{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.feeds label{cursor:pointer;gap:7px;flex-wrap:nowrap;margin:0;padding:10px 8px;border:1px solid #bec5c1;border-radius:6px}
+.feeds input{margin:0;accent-color:var(--ink)}.feeds label:has(:checked){background:var(--wash);border-color:var(--ink)}
+#timing .gap{margin-bottom:4px}#timing figcaption{margin-top:12px}
+@media(max-width:650px){.feeds{grid-template-columns:repeat(2,1fr)}.feeds label{font-size:12px}}
 @media(max-width:650px){body{font-size:16px}.plots{grid-template-columns:1fr;gap:12px}th,td{padding:7px;font-size:12px}section{padding:27px 0}header{font-size:11px}h1{margin-top:26px}label{gap:10px}.legend{font-size:11px}.read{font-size:12px}}
 @media print{body{background:white;color:black;font-size:12pt}header,footer{padding:8px 0}figure,table,aside{break-inside:avoid}.scroll{overflow:visible}input{display:none}h1{font-size:35pt}h2{font-size:22pt}}
 """
@@ -74,7 +81,61 @@ def summary_row(data, names):
             for case,v in data["cases"].items()]
 
 
-def render(data, example):
+def timing_section(clocks):
+    """Render the measured alternatives up front so the report works offline."""
+    first, last = clocks["seeds"]
+    paths = last - first + 1
+    controls, panels = [], []
+    for name, case in clocks["cases"].items():
+        scores, counts = case["scores"], case["counts"]
+        pair = case["paired_mae"]["Confirm - EMA"]
+        active = name == "Combined"
+        controls.append(f'<label><input type="radio" name="feed" value="{name}" '
+                        f'aria-controls="feed-{name}"{" checked" if active else ""}>{name}</label>')
+        rows = []
+        for policy, method in (("repeat", "Confirm"), ("latest", "Confirm"),
+                               ("update", "Confirm"), ("update", "EMA")):
+            s = scores[policy][method]
+            rows.append([f"{method} · {policy}"] + [f"{s[k]:.4f}" for k in ("mae", "rmse", "jump")])
+        before = scores["repeat"]["Kalman"]["mae"]
+        after = scores["update"]["Kalman"]["mae"]
+        direction = "rose" if after > before else "fell"
+        change = (f"{direction} from {before:.4f} to {after:.4f}" if after != before
+                  else f"stayed at {after:.4f}")
+        full = scores["update"]
+        repeats = scores["repeat"]["Confirm"]["mae"]
+        latest = scores["latest"]["Confirm"]["mae"]
+        diagnosis = ""
+        if active:
+            diagnosis = (f"<p>Holding through silence alone changed Confirm MAE by "
+                         f"{latest-repeats:+.5f}. Keeping the other fresh quotes in each batch "
+                         f"then changed it by {full['Confirm']['mae']-latest:+.5f}. "
+                         "The gain came from processing the full batches.</p>")
+        cost = ("EMA had lower RMSE and smaller errors at jumps. "
+                if all(full["EMA"][k] < full["Confirm"][k] for k in ("rmse", "jump")) else "")
+        panels.append(f"""
+<div id="feed-{name}"{"" if active else " hidden"}>
+<p class="muted">{name} · {counts["silent"]:,} of {counts["sources"]:,} ticks without fresh quotes, including warm-up. Batches contained {counts["burst_extra"]:,} extra fresh quotes.</p>
+<h3 class="gap">Confirm had lower MAE than EMA on {pair["wins"]} of {paths} paths.</h3>
+<p class="muted">Using every fresh quote, Confirm − EMA averaged {pair["mean"]:+.5f} points. The paired 95% bootstrap interval was {pair["lower"]:+.5f} to {pair["upper"]:+.5f}.</p>
+{table(["Method · policy", "MAE", "RMSE", "Jump error"], rows, "Confirm · update")}
+<p>{cost}Moving from repeat to update, Kalman MAE {change}.</p>
+{diagnosis}
+</div>""")
+    return f"""
+<section id="timing" aria-labelledby="timing-title">
+<span class="tag">04 · Irregular arrivals</span><h2 id="timing-title">Does silence count as a second quote?</h2>
+<p>Suppose the price reads 50, then 51.40, then nothing arrives. Feeding in 51.40 again would confirm the jump. Holding the estimate at 50 leaves the decision open until another quote arrives.</p>
+<p>Source time marks when a quote was made. Arrival time marks when the filter can use it. After the opening quote, dropouts omit each quote with probability 25% and jitter adds a delay of 0–3 ticks. Combined does both. Every tick after warm-up counts, even when nothing arrives.</p>
+<figure>
+<fieldset hidden><legend>Choose a feed</legend><div class="feeds">{"".join(controls)}</div></fieldset>
+<p class="muted"><strong>Repeat</strong> takes the newest quote in a batch and feeds it in again on silent ticks. <strong>Latest</strong> takes the same quote but holds the estimate through silence. <strong>Update</strong> also holds, and uses every fresh quote in source order.</p>
+<div aria-live="polite">{"".join(panels)}</div>
+<figcaption>Fresh sources must be newer than the last one accepted. Seeds {first}–{last} use the original settings. Lower errors are better. Jump error is measured at the actual shift, even if the quote arrives later. <a href="timing.json">Timing results</a></figcaption>
+</figure></section>"""
+
+
+def render(data, example, clocks):
     scores = data["cases"]["Main"]["scores"]
     main = table(["Method", "MAE ↓", "RMSE ↓", "Spike error", "Jump error", "Ticks to recover"],
                  [[m]+[f'{s[k]:.3f}' for k in ("mae","rmse","spike","jump","ticks")]
@@ -109,12 +170,13 @@ def render(data, example):
 <p>At a delay of three, the estimate at tick 100 sees quotes only through tick 97. The target stays at tick 100. We also try bad quotes that persist for two ticks and multiply ordinary quote noise by 1.8.</p>
 {stress}
 <p class="muted">MAE, lower is better. The last column resamples the 40 paired path differences 1,000 times. Negative values favor confirmation. It nearly loses its advantage when bad quotes repeat. Kalman edges ahead in the noisier feed.</p></section>
-<section><span class="tag">04 · A separate reality check</span><h2>Two venues can disagree.</h2>
+{timing_section(clocks)}
+<section><span class="tag">05 · A separate reality check</span><h2>Two venues can disagree.</h2>
 <p>In one optional local check, 83 accepted pairs from three public-market recordings formed 23 uninterrupted segments. We estimated the first venue’s price and compared it with the other venue’s midpoint for the same outcome, as known at the end of each snapshot.</p>
 {table(["Cross-venue mean absolute gap","Quote","EMA","Kalman","Confirm"],[["0–100 scale","0.466","0.487","0.499","0.484"]])}
 <p>The raw midpoint was closest. Neither venue provides ground truth. Quotes can arrive at different times, and the sessions are short. This descriptive comparison is separate from the simulations. Only these aggregates are included.</p></section>
-<section><span class="tag">05 · Reproduce</span><h2>What the experiment leaves out</h2>
-<p>The simulation uses a random walk with added jumps and measurement noise. A real feed can have changing spreads, missing observations and longer errors. This is a measurement exercise with no trading rule.</p>
+<section><span class="tag">06 · Reproduce</span><h2>What the experiment leaves out</h2>
+<p>The simulation uses a random walk with added jumps and measurement noise. Real feeds can have changing spreads, longer errors and delays linked to market conditions. This is a measurement exercise with no trading rule.</p>
 <p>Run <code>python3 -B estimate.py</code> to rebuild the simulated results. The separate snapshot comparison needs the original files. See the <a href="README.md">study notes</a>, <a href="runs.csv">individual runs</a> and <a href="summary.json">summary</a>.</p>
 <p class="muted">Method references include <a href="https://www.itl.nist.gov/div898/handbook/pmc/section4/pmc431.htm">NIST on exponential smoothing</a> and <a href="https://homepages.inf.ed.ac.uk/rbf/CVonline/LOCAL_COPIES/WELCH/kalman.1.html">Welch and Bishop on the Kalman filter</a>.</p></section>
 <footer><span>Signal Lab · Current price</span><span>Educational simulation · No investment advice</span></footer>
@@ -130,4 +192,12 @@ function refresh(){{
  }});
 }}
 slider.addEventListener('input',refresh);refresh();
+const feeds = document.querySelector('#timing fieldset');
+function selectFeed(){{
+ const active = feeds.querySelector(':checked');
+ for (const choice of feeds.querySelectorAll('input')) {{
+   document.getElementById(choice.getAttribute('aria-controls')).hidden = choice !== active;
+ }}
+}}
+feeds.addEventListener('change',selectFeed);selectFeed();feeds.hidden=false;
 </script></body></html>"""
