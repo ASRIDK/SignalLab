@@ -148,7 +148,6 @@ footer .wrap{flex-direction:column;align-items:flex-start;gap:4px}
 <p id="intro"></p>
 <figure>
 <div class="chart-head"><div><h2 id="measure"></h2><span id="units"></span></div><div id="versions" role="group" aria-label="Choose a test">
-<button class="option" type="button" value="0"></button><button class="option" type="button" value="1"></button>
 </div></div>
 <div class="legend" id="legend"></div>
 <div id="graph"></div>
@@ -185,16 +184,20 @@ footer .wrap{flex-direction:column;align-items:flex-start;gap:4px}
 'use strict';
 const results={"fair-price":[{"points":[[0.1123024,0.1139709,0.1238445,0.1124154,0.1121421,0.1049629,0.1099354,0.1176076,0.1174096,0.1088987,0.1123225,0.1086163,0.1186428,0.1053394,0.1153108,0.1117543,0.1042335,0.1097646,0.1142723,0.1081364,0.1155109,0.118726,0.112476,0.1175577,0.1146044,0.1124452,0.1119375,0.1142511,0.1160624,0.1089621,0.1039276,0.1103505,0.1172,0.1121686,0.1143177,0.1076635,0.1156836,0.1016783,0.1173739,0.111082],[0.0965373,0.1002045,0.1021578,0.0937443,0.0918616,0.0854128,0.0937835,0.0933446,0.0981095,0.0965059,0.0970151,0.0866402,0.1037331,0.0873792,0.1021835,0.092845,0.0854046,0.0950705,0.0977068,0.0900791,0.1053813,0.0975552,0.0992678,0.1019574,0.0914047,0.0954789,0.0925109,0.0954285,0.0999544,0.0900363,0.0857146,0.0937923,0.1017076,0.0900802,0.0960188,0.090229,0.0984957,0.0845548,0.0987823,0.0963415]],"values":[0.112396535,0.0948602775],"labels":["100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120","121","122","123","124","125","126","127","128","129","130","131","132","133","134","135","136","137","138","139"],"unit":"Seed"},{"points":[[0.1701904,0.1746019,0.1911297,0.1669482,0.1756329,0.1574309,0.1621885,0.1742763,0.1789262,0.1663267,0.1660816,0.1620542,0.1807088,0.161806,0.1702852,0.1596532,0.159558,0.1659793,0.175257,0.155285,0.1680234,0.1776063,0.1699199,0.1768433,0.1693887,0.1793969,0.1728501,0.1733663,0.1726513,0.1562406,0.1530194,0.1623953,0.1742332,0.1723789,0.1730577,0.1573203,0.1790934,0.1527052,0.1778029,0.1649971],[0.1834802,0.1937552,0.2011538,0.1683832,0.1887594,0.1589804,0.1584006,0.170954,0.1901813,0.181615,0.1722376,0.1652507,0.2035135,0.1743268,0.1918555,0.1510944,0.154825,0.1839669,0.1865296,0.1526397,0.1812634,0.1872293,0.1904513,0.1945667,0.1605032,0.1982754,0.1787181,0.1772755,0.1712183,0.1619604,0.146291,0.1744437,0.1852395,0.1764525,0.1913069,0.1682826,0.1921408,0.1570301,0.1858196,0.1818518]],"values":[0.168940255,0.1773055725],"labels":["100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120","121","122","123","124","125","126","127","128","129","130","131","132","133","134","135","136","137","138","139"],"unit":"Seed"}],"market-regimes":[{"points":[[0.090374,0.0749614,0.083058,0.0638639,0.0941286,0.0784261,0.0547953,0.106027,0.091924,0.0780007,0.080691,0.0682484,0.0971125,0.0724141,0.0848662,0.0873795,0.0630547,0.079158,0.1114954,0.0977771,0.1060588,0.1022471,0.0909636,0.0780308,0.0904642,0.099427,0.0919262,0.1036324,0.0706425,0.0916233,0.1029456,0.0961505,0.0990926,0.0841405,0.0852467,0.0809454,0.0968144,0.0741308,0.0941051,0.0900856],[0.0694119,0.0472425,0.0594465,0.0400228,0.0637915,0.0609739,0.0442291,0.0812461,0.065761,0.0472662,0.0555341,0.0519249,0.0655096,0.0484728,0.0519909,0.0557958,0.04431,0.0485251,0.0782767,0.0780663,0.069313,0.0739966,0.0681317,0.0519875,0.0579659,0.0757383,0.0687346,0.0802749,0.0455013,0.0628275,0.079224,0.076193,0.0722758,0.0467772,0.0547896,0.0595376,0.0711538,0.0529153,0.0633922,0.0536966]],"values":[0.087160725,0.0610556025],"labels":["100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120","121","122","123","124","125","126","127","128","129","130","131","132","133","134","135","136","137","138","139"],"unit":"Seed"},{"points":[[0.2495475,0.2185227,0.230143,0.2265899,0.1832933,0.1728239,0.1851616,0.2213395,0.1899156,0.1804671,0.2044189,0.1764925,0.2141904,0.2221228,0.1881362,0.1751446,0.1803206,0.1718079,0.1526577,0.1956433,0.2091329,0.1869885,0.2246819,0.2115949,0.2227642,0.2025194,0.180792,0.1799067,0.25309,0.1969535,0.208128,0.1858325,0.2254007,0.1712234,0.2143696,0.1759797,0.1793724,0.1580456,0.2250226,0.2339002],[0.2961396,0.2600864,0.2581709,0.2561821,0.1931217,0.1954346,0.2369342,0.252382,0.2100571,0.2069534,0.2567144,0.2052816,0.2489544,0.2603047,0.2090265,0.1984232,0.1967427,0.1863408,0.1582506,0.2140138,0.2429989,0.2047992,0.2563001,0.2356646,0.2478524,0.2313869,0.1818728,0.2047116,0.2898525,0.2220829,0.2219747,0.2003342,0.2480406,0.2077759,0.2412745,0.2109447,0.1920986,0.1693419,0.2453012,0.2720321]],"values":[0.1996109425,0.225653875],"labels":["100","101","102","103","104","105","106","107","108","109","110","111","112","113","114","115","116","117","118","119","120","121","122","123","124","125","126","127","128","129","130","131","132","133","134","135","136","137","138","139"],"unit":"Seed"}],"blood-filters":[{"points":[[7.237542,7.266958,6.979083,7.662958,7.656,7.20525,7.463833,9.753583,9.084291,7.802375],[3.3985,4.667375,3.196875,3.161,3.183167,3.290041,3.365083,3.154458,4.777916,3.346084]],"values":[7.5599,3.3181],"labels":["1","2","3","4","5","6","7","8","9","10"],"unit":"Round"},{"points":[[23.439334,23.689833,23.684833,23.794042,23.479542,23.578333,23.711875,23.43175,23.376833,23.497958],[104.742625,104.782167,107.847166,108.76625,104.291209,105.204583,106.025625,105.038417,105.602583,105.325625]],"values":[23.5381,105.2651],"labels":["1","2","3","4","5","6","7","8","9","10"],"unit":"Round"}],"economic-filter":[{"points":[[2.0784285,2.0784285,2.0784285,2.0784285,2.0784285,2.0784285,2.0784285,2.0784285],[0.1731265,0.16442658333333335,0.2519407083333333,0.34987466666666667,0.5786383541666666,0.5619136041666667,0.309115625,0.19476614285714286]],"values":[2.0784285,0.33001973076923075],"labels":["2018","2019","2020","2021","2022","2023","2024","2025"],"unit":"Year"},{"points":[[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],[1.8958333333333333,1.7916666666666667,1.7708333333333333,1.875,1.7083333333333333,1.6458333333333333,1.7916666666666667,1.75]],"values":[1.0,1.7802197802197801],"labels":["2018","2019","2020","2021","2022","2023","2024","2025"],"unit":"Year"}],"data-quality":[{"points":[[0.0,74.10714285714286,47.41379310344828,100.0,100.0,100.0,100.0],[0.0,68.75,84.48275862068965,100.0,100.0,100.0,100.0]],"values":[52.66393442622951,60.24590163934426],"labels":["Stale","Wide","Biased","Crossed","Empty","Reordered","Unit"],"unit":"Fault","ratios":[["0/141","83/112","55/116","42/42","31/31","22/22","24/24"],["0/141","77/112","98/116","42/42","31/31","22/22","24/24"]]},{"points":[[14.285714285714286,83.87096774193549,32.0,100.0,100.0,100.0,100.0],[0.0,58.064516129032256,76.0,100.0,100.0,100.0,100.0]],"values":[50.427350427350426,47.863247863247864],"labels":["Stale","Wide","Biased","Crossed","Empty","Reordered","Unit"],"unit":"Fault","ratios":[["6/42","26/31","8/25","7/7","6/6","3/3","3/3"],["0/42","18/31","19/25","7/7","6/6","3/3","3/3"]]}]};
 
+const irregularFeed = {"points":[[0.1636255,0.1661478,0.1682408,0.1474613,0.1505724,0.1449528,0.1783637,0.1790512,0.1420128,0.1608856,0.1751997,0.1541022,0.1577224,0.1609164,0.1636823,0.1699905,0.1636099,0.1827115,0.1549347,0.134044,0.1736794,0.1560343,0.1661727,0.1572268,0.1838317,0.1552882,0.1626568,0.1560015,0.1614292,0.1481364,0.1562335,0.175446,0.1727637,0.178685,0.1455313,0.1619174,0.1576775,0.1634781,0.1612039,0.1571207],[0.1476024,0.160185,0.1610083,0.1484187,0.1421232,0.1442617,0.1722093,0.162557,0.1261652,0.1611463,0.1748481,0.1460541,0.1500673,0.1525492,0.1539261,0.155723,0.16294,0.1722321,0.1379334,0.1310887,0.1673674,0.1548789,0.1582757,0.1538749,0.178031,0.1579302,0.1451047,0.1447062,0.15804,0.1428482,0.1581943,0.158875,0.1731153,0.1657976,0.1401398,0.1604505,0.1537683,0.162845,0.1507126,0.1563827]],"values":[0.16171855,0.15510943],"labels":["200","201","202","203","204","205","206","207","208","209","210","211","212","213","214","215","216","217","218","219","220","221","222","223","224","225","226","227","228","229","230","231","232","233","234","235","236","237","238","239"],"unit":"Seed","finding":"Confirm had lower average absolute error on 35 of 40 paths. EMA still had lower RMSE and smaller errors on the first tick of real jumps."};
+results['fair-price'].push(irregularFeed);
 const studies = [
  {slug:'fair-price',name:'Fair price',short:'Quote noise and jumps',mark:'M2 14h5l3-10 4 17 3-9h5',
  question:'Is this a bad quote or a real jump?',
  intro:'Both can look identical at the first tick. Compare an exponential moving average with a filter that waits for a second large move before accepting a jump.',
- methods:['EMA','Confirm'],report:'index.html',refs:[['Method','README.md'],['Runs','runs.csv'],['Source','estimate.py']],
+ methods:['EMA','Confirm'],report:'index.html',refs:[['Method','README.md'],['Runs','runs.csv'],['Irregular feed','index.html#timing'],['Source','estimate.py']],
  caption:'Each pair is one of 40 simulated paths, with 810 scored ticks per path. The numbers above are averages across paths.',
  limit:'The hidden price is known only in simulation. On 83 separate paired observations from public venues, the raw quote tracked the other venue most closely. Neither venue provides ground truth.',
  tests:[
  ['Average error','Mean absolute error','Price points, lower is better',4,.08,.13,.01,2,'Waiting cut average error by 15.6%. The same filter made the largest mistake at the first tick of a genuine jump.'],
- ['Large misses','Root mean square error','Price points, lower is better',4,.14,.22,.02,2,'The moving average wins when big misses matter more. Squaring the errors before averaging gives large misses more weight.']]},
+ ['Large misses','Root mean square error','Price points, lower is better',4,.14,.22,.02,2,'The moving average wins when big misses matter more. Squaring the errors before averaging gives large misses more weight.'],
+ ['Irregular feed','Error with missing and delayed quotes','Mean absolute error, lower is better',4,.12,.20,.02,2,irregularFeed.finding,
+ 'Each pair uses a new simulated path with 810 scored ticks. Quotes can go missing or arrive up to three ticks late. Both filters process every fresh quote and keep the last estimate through silence.']]},
  {slug:'market-regimes',name:'Market regimes',short:'Changes in volatility',mark:'M2 16h6V6h9v10h5M2 20h20',
  question:'How volatile is the market now?',
  intro:'A hidden Markov model (HMM) remembers how often quiet and active periods switch. A rolling estimate uses only the variance of the last five returns.',
@@ -234,7 +237,6 @@ const studies = [
 ];
 const $=id=>document.getElementById(id);
 let project=studies[0], mode=0, selected=0, axis;
-const options=[...document.querySelectorAll('.option')];
 function place(name,value){$(name).textContent=value}
 function current(){return results[project.slug][mode]}
 function fmt(v){return v.toFixed(project.tests[mode][3])+(project.slug==='data-quality'?'%':'')}
@@ -286,21 +288,28 @@ function plot(){
 }
 function render(){
  const p=project,d=current(),test=p.tests[mode],url=p.slug+'/';
- place('question',p.question);place('intro',p.intro);place('caption',p.caption);
+ place('question',p.question);place('intro',p.intro);place('caption',test[9]||p.caption);
  place('limit',p.limit);place('finding',test[8]);place('measure',test[1]);place('units',test[2]);
- $('report').href=url+p.report;
+ $('report').href=url+p.report+(d===irregularFeed?'#timing':'');
  $('report').querySelector('span').textContent=p.report.endsWith('.html')?'Open report':p.report==='README.md'?'Study notes (.md)':'Results (.md)';
  $('report').setAttribute('aria-label',$('report').textContent.trim()+' for '+p.name);
- $('refs').innerHTML=p.refs.map(([name,href])=>'<a href="'+url+href+'">'+name+'</a>').join('');
+ const refs=d===irregularFeed?[['Method','README.md#irregular-arrivals'],['Timing results','timing.json'],['Source','timing.py']]:p.refs;
+ $('refs').innerHTML=refs.map(([name,href])=>'<a href="'+url+href+'">'+name+'</a>').join('');
  $('legend').innerHTML=p.methods.map((method,j)=>'<div class="key"><svg width="15" height="15" aria-hidden="true" fill="none">'+(j?'<path d="M7.5 1 14 7.5 7.5 14 1 7.5z" fill="currentColor"/>':'<circle cx="7.5" cy="7.5" r="5" stroke="currentColor" stroke-width="2"/>')+'</svg>'+method+' <b>'+fmt(d.values[j])+'</b></div>').join('');
  $('inspect').max=d.labels.length-1;
- options.forEach((b,j)=>{b.textContent=p.tests[j][0];b.setAttribute('aria-pressed',j===mode)});
+ [...$('versions').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===mode));
  $('nav').querySelectorAll('button').forEach(x=>x.setAttribute('aria-current',x.value===p.slug));
  $('picker').value=p.slug;
  plot();
 }
 function choose(slug){
  project=studies.find(s=>s.slug===slug)||studies[0];mode=0;
+ $('versions').replaceChildren(...project.tests.map(([name],index)=>{
+  const button=document.createElement('button');
+  button.type='button';button.className='option';button.textContent=name;
+  button.onclick=()=>{mode=index;render()};
+  return button;
+ }));
  selected=project.slug==='data-quality'?0:Math.floor(current().labels.length/2);
  render();
 }
@@ -308,7 +317,6 @@ $('nav').innerHTML=studies.map(s=>'<button type="button" class="study" value="'+
 $('picker').innerHTML=studies.map(s=>'<option value="'+s.slug+'">'+s.name+'</option>').join('');
 $('nav').onclick=e=>{const b=e.target.closest('button');if(b)choose(b.value)};
 $('picker').onchange=e=>choose(e.target.value);
-options.forEach(b=>b.onclick=()=>{mode=+b.value;render()});
 $('inspect').oninput=e=>showPair(+e.target.value);
 function locate(e){const rect=$('graph').getBoundingClientRect();showPair(Math.round(((e.clientX-rect.left)*axis.width/rect.width-axis.start)/axis.step))}
 $('graph').onpointermove=e=>{if(e.pointerType==='mouse')locate(e)};
