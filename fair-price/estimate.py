@@ -123,12 +123,17 @@ def score(tape, fitted, delay=0):
     return result
 
 
-def compare(scores):
+def paired_interval(diffs):
     """Resample whole paired replays to avoid treating adjacent ticks as independent."""
-    diffs = [s["Confirm"]["mae"] - s["EMA"]["mae"] for s in scores]
+    if not diffs:
+        raise ValueError("Need at least one path difference")
     rng = Random(991)
     samples = sorted(mean(rng.choices(diffs, k=len(diffs))) for _ in range(1000))
     return [mean(diffs), samples[24], samples[974]]
+
+
+def compare(scores):
+    return paired_interval([s["Confirm"]["mae"] - s["EMA"]["mae"] for s in scores])
 
 
 def experiment():
