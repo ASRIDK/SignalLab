@@ -186,6 +186,8 @@ const results={"fair-price":[{"points":[[0.1123024,0.1139709,0.1238445,0.1124154
 
 const irregularFeed = {"points":[[0.1636255,0.1661478,0.1682408,0.1474613,0.1505724,0.1449528,0.1783637,0.1790512,0.1420128,0.1608856,0.1751997,0.1541022,0.1577224,0.1609164,0.1636823,0.1699905,0.1636099,0.1827115,0.1549347,0.134044,0.1736794,0.1560343,0.1661727,0.1572268,0.1838317,0.1552882,0.1626568,0.1560015,0.1614292,0.1481364,0.1562335,0.175446,0.1727637,0.178685,0.1455313,0.1619174,0.1576775,0.1634781,0.1612039,0.1571207],[0.1476024,0.160185,0.1610083,0.1484187,0.1421232,0.1442617,0.1722093,0.162557,0.1261652,0.1611463,0.1748481,0.1460541,0.1500673,0.1525492,0.1539261,0.155723,0.16294,0.1722321,0.1379334,0.1310887,0.1673674,0.1548789,0.1582757,0.1538749,0.178031,0.1579302,0.1451047,0.1447062,0.15804,0.1428482,0.1581943,0.158875,0.1731153,0.1657976,0.1401398,0.1604505,0.1537683,0.162845,0.1507126,0.1563827]],"values":[0.16171855,0.15510943],"labels":["200","201","202","203","204","205","206","207","208","209","210","211","212","213","214","215","216","217","218","219","220","221","222","223","224","225","226","227","228","229","230","231","232","233","234","235","236","237","238","239"],"unit":"Seed","finding":"Confirm had lower average absolute error on 35 of 40 paths. EMA still had lower RMSE and smaller errors on the first tick of real jumps."};
 results['fair-price'].push(irregularFeed);
+const scaleAdaptation = {"methods":["HMM","Scaled HMM"],"labels":["300","301","302","303","304","305","306","307","308","309","310","311","312","313","314","315","316","317","318","319","320","321","322","323","324","325","326","327","328","329","330","331","332","333","334","335","336","337","338","339"],"unit":"Seed","values":[0.22964063,0.15696512],"points":[[0.2385448,0.1563165,0.2430019,0.2248582,0.2050836,0.2099616,0.2709272,0.2217118,0.1699319,0.2269016,0.2476178,0.2048954,0.3026245,0.2661837,0.1578495,0.1579076,0.2249841,0.2521218,0.2695858,0.2007096,0.2351363,0.2609087,0.2163337,0.2216044,0.2122744,0.2719536,0.2411782,0.1854536,0.2307215,0.236451,0.2115965,0.2801211,0.2637366,0.2522317,0.3050601,0.2534789,0.2348769,0.2549188,0.1658669,0.2000034],[0.1707854,0.0726176,0.2054774,0.1605334,0.1515031,0.1043261,0.1957224,0.1755876,0.0873859,0.1439731,0.1488662,0.1337989,0.1858047,0.1975333,0.0765302,0.0908071,0.169788,0.2117701,0.196835,0.1661845,0.1390402,0.134951,0.1608923,0.1712033,0.1603596,0.2117718,0.1188708,0.1203323,0.1873654,0.1698844,0.1519734,0.2000065,0.199324,0.1791083,0.2343658,0.1777224,0.1489234,0.1596865,0.0763291,0.1306644]],"finding":"Scaling lowered HMM error on 40 of 40 paths. Rolling variance with the same scaling averaged 0.1554. The scaled HMM lost accuracy under heavy tails."};
+results['market-regimes'].push(scaleAdaptation);
 const studies = [
  {slug:'fair-price',name:'Fair price',short:'Quote noise and jumps',mark:'M2 14h5l3-10 4 17 3-9h5',
  question:'Is this a bad quote or a real jump?',
@@ -206,7 +208,9 @@ const studies = [
  limit:'Only the simulator provides the true state. Both states have zero mean, so this test says nothing about the direction of the next price move.',
  tests:[
  ['Original scale','Brier score','Mean squared probability error, lower is better',4,.03,.12,.03,2,'The HMM made fewer false alarms on quiet ticks, 5.3% versus 9.4%. Both methods took about 1.6 ticks to detect a lasting active period.'],
- ['Higher volatility','Brier score','Mean squared probability error, lower is better',4,.15,.30,.05,2,'Raising both standard deviations by 70% reverses the result. The HMM mistakes some of the larger quiet observations for a shift into the active state.']]},
+ ['Higher volatility','Brier score','Mean squared probability error, lower is better',4,.15,.30,.05,2,'Raising both standard deviations by 70% reverses the result. The HMM mistakes some of the larger quiet observations for a shift into the active state.'],
+ ['Adjust scale','Brier score','Mean squared probability error, lower is better',4,0,.35,.05,2,scaleAdaptation.finding,
+ 'Both states are 70% more volatile on 40 fresh paths. The scaled model divides each return by a factor estimated from up to 200 earlier observations. Each pair compares the same 975 scored ticks.']]},
  {slug:'blood-filters',name:'Blood filters',short:'Native code and Python',mark:'m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18',
  question:'When does native code run faster?',
  intro:'Run the same clipped Kalman filter in Python and Blood, a compiled language. Each round handles 65,536 synthetic readings. Only the number of readings per call changes.',
@@ -250,7 +254,7 @@ function showPair(i){
  selected=Math.max(0,Math.min(d.labels.length-1,i));
  $('inspect').value=selected;
  const title=d.unit+' '+d.labels[selected];
- const values=project.methods.map((m,j)=>m+' '+(d.ratios?d.ratios[j][selected]:fmt(d.points[j][selected]))).join('  ·  ');
+ const values=(d.methods||project.methods).map((m,j)=>m+' '+(d.ratios?d.ratios[j][selected]:fmt(d.points[j][selected]))).join('  ·  ');
  $('pair').innerHTML='<strong>'+title+'</strong> &nbsp; '+values;
  $('inspect').setAttribute('aria-valuetext',title+', '+values);
  const active=$('graph').querySelector('.inspect');
@@ -290,12 +294,14 @@ function render(){
  const p=project,d=current(),test=p.tests[mode],url=p.slug+'/';
  place('question',p.question);place('intro',p.intro);place('caption',test[9]||p.caption);
  place('limit',p.limit);place('finding',test[8]);place('measure',test[1]);place('units',test[2]);
- $('report').href=url+p.report+(d===irregularFeed?'#timing':'');
- $('report').querySelector('span').textContent=p.report.endsWith('.html')?'Open report':p.report==='README.md'?'Study notes (.md)':'Results (.md)';
+ const target=d===scaleAdaptation?'README.md#adjusting-the-scale':p.report+(d===irregularFeed?'#timing':'');
+ $('report').href=url+target;
+ $('report').querySelector('span').textContent=target.includes('.html')?'Open report':target.startsWith('README.md')?'Study notes (.md)':'Results (.md)';
  $('report').setAttribute('aria-label',$('report').textContent.trim()+' for '+p.name);
- const refs=d===irregularFeed?[['Method','README.md#irregular-arrivals'],['Timing results','timing.json'],['Source','timing.py']]:p.refs;
+ const refs=d===irregularFeed?[['Method','README.md#irregular-arrivals'],['Timing results','timing.json'],['Source','timing.py']]:
+  d===scaleAdaptation?[['Method','README.md#adjusting-the-scale'],['Scale results','scale.json'],['Source','scale_study.py']]:p.refs;
  $('refs').innerHTML=refs.map(([name,href])=>'<a href="'+url+href+'">'+name+'</a>').join('');
- $('legend').innerHTML=p.methods.map((method,j)=>'<div class="key"><svg width="15" height="15" aria-hidden="true" fill="none">'+(j?'<path d="M7.5 1 14 7.5 7.5 14 1 7.5z" fill="currentColor"/>':'<circle cx="7.5" cy="7.5" r="5" stroke="currentColor" stroke-width="2"/>')+'</svg>'+method+' <b>'+fmt(d.values[j])+'</b></div>').join('');
+ $('legend').innerHTML=(d.methods||p.methods).map((method,j)=>'<div class="key"><svg width="15" height="15" aria-hidden="true" fill="none">'+(j?'<path d="M7.5 1 14 7.5 7.5 14 1 7.5z" fill="currentColor"/>':'<circle cx="7.5" cy="7.5" r="5" stroke="currentColor" stroke-width="2"/>')+'</svg>'+method+' <b>'+fmt(d.values[j])+'</b></div>').join('');
  $('inspect').max=d.labels.length-1;
  [...$('versions').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===mode));
  $('nav').querySelectorAll('button').forEach(x=>x.setAttribute('aria-current',x.value===p.slug));

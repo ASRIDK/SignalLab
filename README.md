@@ -28,6 +28,8 @@ To try the first exercise, open [the fair-price replay](fair-price/index.html) l
 
 Then select **Irregular feed** in the [explorer](index.html). With missing and delayed quotes, the confirmation rule still reduced average absolute error on 35 of 40 new simulated paths. The reduction shrank from 14.3% on regular delivery to 4.1% on those same paths. [Compare three ways to handle a silent tick or a batch](fair-price/README.md#irregular-arrivals). The EMA still made smaller mistakes when the true price jumped.
 
+Under **Market regimes → Adjust scale**, compare each path with and without a [past-only scale estimate](market-regimes/README.md#adjusting-the-scale). Under a sustained 70% volatility increase, the HMM’s Brier score fell from 0.2296 to 0.1570 on 40 fresh simulations. With heavy tails the score rose from 0.0907 to 0.0925. Lower is better.
+
 ## Does the native math hold up on other inputs?
 
 [Cross-check](crosscheck.py) runs the shared filters on the two studies’ own inputs. The Python and Blood v0.0.25 implementations reproduced the ordinary Kalman baseline for 312 French inflation observations and the exponential and Kalman baselines for 40 simulated price paths. The maximum absolute difference from the independent studies was below 8 × 10⁻¹⁵ over 67,512 estimates per backend. The tolerance was 10⁻¹⁰. Each path starts from a fresh filter.

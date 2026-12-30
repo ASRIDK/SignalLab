@@ -13,7 +13,7 @@ python3 -B regimes.py
 python3 -B -m unittest -v
 ~~~
 
-The first command rebuilds [the report](index.html), [600 path-level results](runs.csv) and [the summary](summary.json). Add the --out PATH option for a different output directory. The second runs ten automated tests.
+The first command rebuilds [the report](index.html), [600 path-level results](runs.csv) and [the summary](summary.json). Add the --out PATH option for a different output directory. The second runs the baseline and scale tests.
 
 ## How a hidden regime works
 
@@ -85,6 +85,32 @@ The closer-state interval spans zero. Under the scale shift, rolling variance wi
 | 8 | Checked all 20 probability bands, validation selection and held-out path IDs. |
 | 9 | Resampled paired paths, verified a zero interval for identical methods and recorded the reversal under scale shift. |
 | 10 | Verified 600 output rows and 39,000 calibration observations. Enlarged the phone plot and checked the slider at 320, 390, 760 and 1,220 pixels. |
+
+## Adjusting the scale
+
+What happens if a quiet move today is as large as an active move used to be? In the original 70% scale increase, the HMM flagged 45.6% of quiet ticks as active. Its Brier score rose to 0.2257, worse than rolling variance at 0.1996.
+
+The [new filter](scale_filter.py) measures typical move size with the median absolute return. Training seeds 0–15 gave a reference of 0.9211. Before each tick, take up to 200 prior absolute returns and add 50 copies of the reference. Divide the resulting median by the reference and limit the ratio to 0.5–2. Divide the incoming observation by that factor. For example, a factor of 1.5 turns a return of 3 into 2. Only then add the new observation to the history.
+
+The 50 copies keep the first 50 scale estimates at one and continue pulling later estimates toward one. This can delay adaptation. A long active regime can also raise the median without any real change in the common scale.
+
+### Results on fresh paths
+
+The original fits and calibration stay fixed. All four columns use identical observations within each scenario on seeds 300–339. Each path supplies 975 scored ticks after 25 warm-up observations. The main comparison is the scaled HMM against the fixed HMM under a sustained 70% increase. The other scenarios test for regressions. Lower Brier scores are better.
+
+| Scale or distribution | HMM | Scaled HMM | Rolling | Scaled rolling |
+|---|---:|---:|---:|---:|
+| Stable | 0.0587 | 0.0596 | 0.0831 | 0.0841 |
+| 70% higher throughout | 0.2296 | 0.1570 | 0.2013 | 0.1554 |
+| Up at tick 500 | 0.1446 | 0.1146 | 0.1420 | 0.1234 |
+| Back to normal at tick 500 | 0.1431 | 0.1141 | 0.1424 | 0.1246 |
+| Heavy tails | 0.0907 | 0.0925 | 0.1136 | 0.1164 |
+
+Under sustained higher volatility, the scaled HMM improved on all 40 paths. Its average difference from the fixed HMM was −0.0727, with a paired 95% bootstrap interval of −0.0795 to −0.0663. Averaged across paths, false alarms fell from 45.2% to 28.6%, while detection of active ticks fell from 97.1% to 94.7%. Scaled rolling was slightly better on average. The scaled HMM minus scaled rolling interval of −0.0031 to +0.0062 includes zero.
+
+When scale jumped, the adjusted HMM scored 0.2074 for the next 200 ticks and 0.1417 for the last 300. When scale returned to normal, its first 200 ticks scored 0.0625 against 0.0601 for the fixed HMM. Heavy tails also hurt, with a paired difference of +0.0018 and interval +0.0007 to +0.0029. Keep the fixed baseline available. The path bootstrap uses the same sampling scheme as above and gives separate descriptive intervals.
+
+From this directory, run `python3 -B scale_study.py` to regenerate the [path scores and diagnostics](scale.json), then `python3 -B scale_chart.py` to refresh **Market regimes → Adjust scale** in the [explorer](../index.html). Run `python3 -B -m unittest` to check both.
 
 ## Limits and a next experiment
 
