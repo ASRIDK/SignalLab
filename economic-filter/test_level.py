@@ -86,6 +86,14 @@ class FilterChecks(unittest.TestCase):
         self.assertEqual(samples[-1]["month"], "2025-07")
         self.assertEqual(len({(r["month"], r["change_pp"]) for r in samples}), 364)
 
+    def test_exact_eighty_percent_counts_at_first_crossing(self):
+        # Median changes by exactly -1.6 pp at month one, a fraction of 0.8.
+        dates = ["2017-12"] + [f"2018-{i:02}" for i in range(1, 7)]
+        for following, delay in [(1.6, 1), (1.60001, 2)]:
+            values = [0.9, 1.2, following, 1.7, 1.7, 1.7, 1.7]
+            row = next(r for r in trials(TrailingMedian, dates, values) if r["change_pp"] == -2)
+            self.assertEqual(row["delay_months"], delay)
+
     def test_chart(self):
         months, values = zip(*read_series(DEFAULT))
         svg = ElementTree.fromstring(render(values, months))

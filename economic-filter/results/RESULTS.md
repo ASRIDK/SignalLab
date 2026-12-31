@@ -4,7 +4,7 @@ All three methods see the same intervention in the same month. Each trial restar
 
 | Method | Trials | Mean peak spike impact (pp) | Mean delay to 80% (months)¹ | Shifts missed |
 |---|---:|---:|---:|---:|
-| Trailing median | 364 | 0.391 | 1.088 | 0 |
+| Trailing median | 364 | 0.391 | 1.066 | 0 |
 | Ordinary Kalman | 364 | 2.078 | 1.000 | 0 |
 | Guarded Kalman | 364 | 0.330 | 1.780 | 0 |
 

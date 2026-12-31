@@ -88,7 +88,7 @@ Trailing median,2019-10,-2.0,False,0.0,1
 Trailing median,2019-10,2.0,False,0.4,1
 Trailing median,2019-10,4.0,False,0.4,1
 Trailing median,2019-11,-4.0,False,0.3,1
-Trailing median,2019-11,-2.0,False,0.3,2
+Trailing median,2019-11,-2.0,False,0.3,1
 Trailing median,2019-11,2.0,False,0.4,1
 Trailing median,2019-11,4.0,False,0.4,1
 Trailing median,2019-12,-4.0,False,0.4,1
@@ -102,10 +102,10 @@ Trailing median,2020-01,4.0,False,0.0,1
 Trailing median,2020-02,-4.0,False,0.8,1
 Trailing median,2020-02,-2.0,False,0.8,1
 Trailing median,2020-02,2.0,False,0.1,2
-Trailing median,2020-02,4.0,False,0.1,2
+Trailing median,2020-02,4.0,False,0.1,1
 Trailing median,2020-03,-4.0,False,0.4,1
 Trailing median,2020-03,-2.0,False,0.4,1
-Trailing median,2020-03,2.0,False,0.8,2
+Trailing median,2020-03,2.0,False,0.8,1
 Trailing median,2020-03,4.0,False,0.8,1
 Trailing median,2020-04,-4.0,False,0.2,1
 Trailing median,2020-04,-2.0,False,0.2,1
@@ -191,7 +191,7 @@ Trailing median,2021-12,-4.0,False,0.2,1
 Trailing median,2021-12,-2.0,False,0.2,1
 Trailing median,2021-12,2.0,False,0.8,1
 Trailing median,2021-12,4.0,False,0.8,1
-Trailing median,2022-01,-4.0,False,0.0,2
+Trailing median,2022-01,-4.0,False,0.0,1
 Trailing median,2022-01,-2.0,False,0.0,2
 Trailing median,2022-01,2.0,False,0.9,1
 Trailing median,2022-01,4.0,False,0.9,1
@@ -221,11 +221,11 @@ Trailing median,2022-07,2.0,False,0.0,1
 Trailing median,2022-07,4.0,False,0.0,1
 Trailing median,2022-08,-4.0,False,0.4,1
 Trailing median,2022-08,-2.0,False,0.4,1
-Trailing median,2022-08,2.0,False,0.5,2
+Trailing median,2022-08,2.0,False,0.5,1
 Trailing median,2022-08,4.0,False,0.5,1
 Trailing median,2022-09,-4.0,False,0.0,1
 Trailing median,2022-09,-2.0,False,0.0,2
-Trailing median,2022-09,2.0,False,0.5,2
+Trailing median,2022-09,2.0,False,0.5,1
 Trailing median,2022-09,4.0,False,0.5,1
 Trailing median,2022-10,-4.0,False,0.9,1
 Trailing median,2022-10,-2.0,False,0.9,1
@@ -233,7 +233,7 @@ Trailing median,2022-10,2.0,False,0.0,1
 Trailing median,2022-10,4.0,False,0.0,1
 Trailing median,2022-11,-4.0,False,0.9,1
 Trailing median,2022-11,-2.0,False,0.9,1
-Trailing median,2022-11,2.0,False,0.0,2
+Trailing median,2022-11,2.0,False,0.0,1
 Trailing median,2022-11,4.0,False,0.0,1
 Trailing median,2022-12,-4.0,False,0.0,1
 Trailing median,2022-12,-2.0,False,0.0,1
@@ -264,7 +264,7 @@ Trailing median,2023-06,-2.0,False,0.2,1
 Trailing median,2023-06,2.0,False,0.9,1
 Trailing median,2023-06,4.0,False,0.9,1
 Trailing median,2023-07,-4.0,False,0.0,1
-Trailing median,2023-07,-2.0,False,0.0,2
+Trailing median,2023-07,-2.0,False,0.0,1
 Trailing median,2023-07,2.0,False,0.7,1
 Trailing median,2023-07,4.0,False,0.7,1
 Trailing median,2023-08,-4.0,False,1.2,1

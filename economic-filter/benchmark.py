@@ -1,5 +1,6 @@
 """Paired interventions on published values. No fitting or external services."""
 from csv import DictWriter
+from math import isclose
 from pathlib import Path
 from statistics import mean
 
@@ -8,6 +9,11 @@ from level import DEFAULT, LocalLevel, TrailingMedian, read_series
 OUT = Path(__file__).parent / "results"
 HORIZON = 6
 SHOCKS = (-4.0, -2.0, 2.0, 4.0)
+
+
+def reached(fraction):
+    """Include exact 80% ties after binary subtraction of decimal rates."""
+    return fraction >= 0.8 or isclose(fraction, 0.8, rel_tol=0, abs_tol=1e-12)
 
 
 def apply(factory, values):
@@ -30,7 +36,7 @@ def trials(factory, months, values):
                 raise AssertionError("A future value changed the first response")
             # Difference between two replays of the same filter isolates the intervention.
             effect = [(p.estimate - clean[i + j].estimate) / change for j, p in enumerate(signal)]
-            delay = next((j for j, fraction in enumerate(effect) if fraction >= 0.8), None)
+            delay = next((j for j, fraction in enumerate(effect) if reached(fraction)), None)
             displacement = [abs(p.estimate - clean[i+j].estimate) for j, p in enumerate(fault)]
             yield dict(month=months[i], change_pp=change, flagged=fault[0].status == "review",
                        peak_spike_pp=round(max(displacement), 6), delay_months=delay)

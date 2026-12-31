@@ -9,7 +9,7 @@ If April’s inflation reading jumps three percentage points, how long should a 
 
 ## What happened
 
-Across **364 paired experiments**, the guard reduced mean peak distortion from **2.078 to 0.330 percentage points** versus an ordinary Kalman filter. Its mean response time to a lasting change increased from **1.00 to 1.78 months**. A trailing median reached **0.391 points and 1.09 months**, a strong alternative when speed matters.
+Across **364 paired experiments**, the guard reduced mean peak distortion from **2.078 to 0.330 percentage points** versus an ordinary Kalman filter. Its mean time to first reach 80% of a lasting change increased from **1.00 to 1.78 months**. A trailing median reached **0.391 points and 1.07 months**, a strong alternative when speed matters.
 
 [Read the full benchmark](results/RESULTS.md) · [Inspect all paired trials](results/trials.csv) · [See the review record](CHECKS.md)
 
