@@ -7,6 +7,7 @@ import unittest
 
 from benchmark import OUT
 from transfer import SERIES, final_run, study, write_csv
+from transfer_chart import PAGE, refresh
 
 
 class TransferChecks(unittest.TestCase):
@@ -51,6 +52,17 @@ class TransferChecks(unittest.TestCase):
                         for j in range(6)]
                 self.assertEqual(row["delay_months"], hits.index(True))
                 self.assertEqual(row["through_end_month"], next(j for j in range(6) if all(hits[j:])))
+
+    def test_explorer_uses_published_measurements(self):
+        page = PAGE.read_text(encoding="utf-8")
+        with (OUT / "transfer.csv").open() as stream:
+            rows = list(csv.DictReader(stream))
+        self.assertEqual(refresh(page, rows), page)
+        with self.assertRaisesRegex(ValueError, "year order"):
+            refresh(page, reversed(rows))
+        rows[0]["mean_peak_pp"] = "2.5"
+        with self.assertRaisesRegex(ValueError, "chart scale"):
+            refresh(page, rows)
 
     def test_unchanged_one_point_guard(self):
         # Totals from a separate 40-digit, precision-weighted reference.

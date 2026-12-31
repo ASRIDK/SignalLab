@@ -26,11 +26,11 @@ I kept the one-point threshold and every other filter setting fixed for Germany.
 | Germany | Guarded Kalman | 0.581 | 3.396 | 1.857 | 2.052 | 34 |
 | Germany | Median | 0.583 | 2.300 | 1.085 | 1.091 | 1 |
 
-Each row covers the same 364 dates and shock sizes in its country. Both countries share the same calendar and may experience common shocks. The ordinary filter has identical results because its gain depends only on the variances and timing. For this dashboard I would show the median next to the raw data and keep the guard available as a review signal. The untouched German series prompted **11 reviews in 96 months**, compared with **2 in France**. Neither series has labels that would tell us which reviews were warranted.
+Each row covers the same 91 start months and four shock sizes. Both countries share the same calendar and may experience common shocks. The ordinary filter has identical results because its gain depends only on the variances and timing. For this dashboard I would show the median next to the raw data and keep the guard available as a review signal. The untouched German series prompted **11 reviews in 96 months**, compared with **2 in France**. Neither series has labels that would tell us which reviews were warranted.
 
 **What “held” means.** In the German February 2018 trial with a lasting two-point fall, the guarded response reached 93% in month two, slipped to 59% in month three and recovered to 91% in month four. It first reached 80% in month two but stayed above it only from month four. The second delay counts from month zero to the start of the final uninterrupted run at or above 80%. It is a retrospective score. The live filter never sees future values.
 
-All trials reached the target by month five and ended above it or exactly on it. In five guarded trials per country, only the last observation qualified for that final run. We cannot tell whether the response held beyond the six-month window. In the CSV, the two delay means exclude missing responses and the columns `never_reached` and `below_at_end` give the corresponding counts. Annual trial results use the start year. Untouched reviews count all twelve calendar months even in 2025.
+All trials reached the target by month five and ended above it or exactly on it. In five guarded trials per country, the final run began in month five. We cannot tell whether the response held beyond the six-month window. In the CSV, the two delay means exclude missing responses and the columns `never_reached` and `below_at_end` give the corresponding counts. Annual trial results use the start year. Untouched reviews count all twelve calendar months even in 2025.
 
 ## Run offline
 
@@ -41,6 +41,7 @@ python3 -B level.py > monitored.csv
 python3 -B -m unittest -v
 python3 -B benchmark.py
 python3 -B transfer.py
+python3 -B transfer_chart.py
 python3 -B transfer.py --trials > response_paths.csv
 ```
 

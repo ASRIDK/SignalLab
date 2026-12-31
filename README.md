@@ -8,7 +8,7 @@
 |---|---|---|
 | [Fair price](fair-price/README.md) | Was the last quote a mistake or a jump? | On simulated paths a confirmation step reduced mean absolute error from 0.1124 to 0.0949 versus an exponential average, but did worse on squared errors. The raw quote was closest in a small cross-venue check. |
 | [Market regimes](market-regimes/README.md) | Is volatility high right now? | A forward hidden Markov filter improved the Brier score from 0.0872 to 0.0611. With volatility scaled up, the simpler method won. |
-| [Economic filtering](economic-filter/README.md) | When should an economic dashboard wait? | In 364 paired trials with injected changes on French inflation data, the guard reduced peak distortion from 2.078 to 0.330 percentage points. Persistent shifts took 1.78 months to absorb, up from 1.00. |
+| [Economic filtering](economic-filter/README.md) | When should an economic dashboard wait? | A fixed one-point guard reduced mean spike distortion versus ordinary Kalman in France and Germany. In Germany, a three-month median came within 0.003 percentage points and reached 80% of a lasting shift 0.77 months sooner. |
 | [Blood numerical filters](blood-filters/README.md) | When is a native implementation worthwhile? | Blood v0.0.25 processed 65,536-value batches 1.31–2.20× faster than Python on an Apple M5. At one sample per call, Python was faster. |
 | [Quote quality](data-quality/README.md) | Which rows deserve human review? | A small decision tree missed every stale quote in its fictional test set. Under stress, only 9.7% of the alerts were correct. |
 
@@ -29,6 +29,8 @@ To try the first exercise, open [the fair-price replay](fair-price/index.html) l
 Then select **Irregular feed** in the [explorer](index.html). With missing and delayed quotes, the confirmation rule still reduced average absolute error on 35 of 40 new simulated paths. The reduction shrank from 14.3% on regular delivery to 4.1% on those same paths. [Compare three ways to handle a silent tick or a batch](fair-price/README.md#irregular-arrivals). The EMA still made smaller mistakes when the true price jumped.
 
 Under **Market regimes → Adjust scale**, compare each path with and without a [past-only scale estimate](market-regimes/README.md#adjusting-the-scale). Under a sustained 70% volatility increase, the HMM’s Brier score fell from 0.2296 to 0.1570 on 40 fresh simulations. With heavy tails the score rose from 0.0907 to 0.0925. Lower is better.
+
+Under **Inflation**, select **Germany** and **Median**. Compare **First 80%** with **Held 80%**. In [34 of 364 German trials](economic-filter/README.md#does-it-travel), the guarded estimate reached the target and then slipped back below it.
 
 ## Does the native math hold up on other inputs?
 
