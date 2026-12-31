@@ -11,4 +11,10 @@
 9. **Stress review** — Compared four alert thresholds and traced the largest guard failure to two consecutive surprises in March and April 2022.
 10. **Delivery** — Checked all six chart lines and regenerated the results offline. The chart test now looks inside nested SVG groups.
 
-Use `python3 -B -m unittest -v test_level` and `python3 -B benchmark.py` to reproduce the checks and tables.
+## Two-country replication
+
+The original test treated eight French median responses of exactly 80% as a month late due to floating-point subtraction. Counting ties within an absolute tolerance of 10⁻¹² on the response fraction corrected the mean delay from 1.088 to 1.066 months. Neither Kalman result changed. The tests now evaluate all 728 median delays with decimal arithmetic.
+
+An independent 40-digit calculation combined the prior and observation by inverse variance. It agreed on mean peak impact within 0.0000005 points, both delay totals, reviews and returns below 80% for the fixed guard in each country. The published means use peaks rounded to six decimals per trial. Each response path is relative to the same method’s clean run.
+
+Run `python3 -B -m unittest -v`, `python3 -B benchmark.py` and `python3 -B transfer.py` to check and regenerate the tables.

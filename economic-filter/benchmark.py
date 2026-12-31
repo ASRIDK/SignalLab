@@ -21,7 +21,7 @@ def apply(factory, values):
     return [model.step(x) for x in values]
 
 
-def trials(factory, months, values):
+def trials(factory, months, values, *, include_path=False):
     values = list(values)
     clean = apply(factory, values)
     for i in range(len(values) - HORIZON + 1):
@@ -38,8 +38,11 @@ def trials(factory, months, values):
             effect = [(p.estimate - clean[i + j].estimate) / change for j, p in enumerate(signal)]
             delay = next((j for j, fraction in enumerate(effect) if reached(fraction)), None)
             displacement = [abs(p.estimate - clean[i+j].estimate) for j, p in enumerate(fault)]
-            yield dict(month=months[i], change_pp=change, flagged=fault[0].status == "review",
+            row = dict(month=months[i], change_pp=change, flagged=fault[0].status == "review",
                        peak_spike_pp=round(max(displacement), 6), delay_months=delay)
+            if include_path:
+                row["response"] = tuple(effect)
+            yield row
 
 
 def render(values, months):

@@ -1,5 +1,5 @@
 # A spike or a shift?
-### Testing a one-month pause on French inflation data
+### Testing a one-month pause on French and German inflation data
 
 If April’s inflation reading jumps three percentage points, how long should a monitoring dashboard wait before moving its estimate? At the first affected month a one-time error and a permanent change look identical. Holding an estimate buys protection at the cost of a slower response.
 
@@ -11,7 +11,26 @@ If April’s inflation reading jumps three percentage points, how long should a 
 
 Across **364 paired experiments**, the guard reduced mean peak distortion from **2.078 to 0.330 percentage points** versus an ordinary Kalman filter. Its mean time to first reach 80% of a lasting change increased from **1.00 to 1.78 months**. A trailing median reached **0.391 points and 1.07 months**, a strong alternative when speed matters.
 
-[Read the full benchmark](results/RESULTS.md) · [Inspect all paired trials](results/trials.csv) · [See the review record](CHECKS.md)
+[French benchmark](results/RESULTS.md) · [French trials](results/trials.csv) · [Both countries by year](results/transfer.csv) · [Review record](CHECKS.md)
+
+## Does it travel?
+
+I kept the one-point threshold and every other filter setting fixed for Germany. The guard still beat the ordinary Kalman filter on average spike impact. Its advantage over the three-month median shrank from **0.061 points in France to 0.003 in Germany**. On the German series the median responded about **0.77 months earlier** and its worst spike caused less distortion.
+
+| Country | Filter | Mean peak (pp) | Worst peak (pp) | First 80% (months) | Held through end (months) | Fell back |
+|---|---|---:|---:|---:|---:|---:|
+| France | Ordinary Kalman | 2.078 | 2.771 | 1.000 | 1.000 | 0 |
+| France | Guarded Kalman | 0.330 | 3.170 | 1.780 | 1.997 | 35 |
+| France | Median | 0.391 | 1.200 | 1.066 | 1.066 | 0 |
+| Germany | Ordinary Kalman | 2.078 | 2.771 | 1.000 | 1.000 | 0 |
+| Germany | Guarded Kalman | 0.581 | 3.396 | 1.857 | 2.052 | 34 |
+| Germany | Median | 0.583 | 2.300 | 1.085 | 1.091 | 1 |
+
+Each row covers the same 364 dates and shock sizes in its country. Both countries share the same calendar and may experience common shocks. The ordinary filter has identical results because its gain depends only on the variances and timing. For this dashboard I would show the median next to the raw data and keep the guard available as a review signal. The untouched German series prompted **11 reviews in 96 months**, compared with **2 in France**. Neither series has labels that would tell us which reviews were warranted.
+
+**What “held” means.** In the German February 2018 trial with a lasting two-point fall, the guarded response reached 93% in month two, slipped to 59% in month three and recovered to 91% in month four. It first reached 80% in month two but stayed above it only from month four. The second delay counts from month zero to the start of the final uninterrupted run at or above 80%. It is a retrospective score. The live filter never sees future values.
+
+All trials reached the target by month five and ended above it or exactly on it. In five guarded trials per country, only the last observation qualified for that final run. We cannot tell whether the response held beyond the six-month window. In the CSV, the two delay means exclude missing responses and the columns `never_reached` and `below_at_end` give the corresponding counts. Annual trial results use the start year. Untouched reviews count all twelve calendar months even in 2025.
 
 ## Run offline
 
@@ -19,8 +38,10 @@ Python 3.11 or newer. No packages, network connection or API keys are required. 
 
 ```sh
 python3 -B level.py > monitored.csv
-python3 -B -m unittest -v test_level
+python3 -B -m unittest -v
 python3 -B benchmark.py
+python3 -B transfer.py
+python3 -B transfer.py --trials > response_paths.csv
 ```
 
 To inspect your own file, run `python3 -B level.py my_series.csv --threshold 1.0`. Use the [example schema](data/fr_hicp.csv), one row per consecutive month. Leave the second cell empty for a missing reading. A missing row would silently change elapsed time, so the reader rejects gaps in the calendar.
@@ -43,7 +64,7 @@ A larger K gives the observation more weight. The guard adds a heuristic to the 
 - Use the published snapshot, in chronological order. The first 18 years provide history. For each of 91 starting months from January 2018 to July 2025, add −4, −2, +2 or +4 percentage points. Run one copy with only the first reading changed and a second with all six readings changed. Each replay starts from the same unaltered history.
 - **Spike impact** is the largest absolute difference over six months between a method’s output on the one-off error and its own output on clean data. This measures sensitivity to the injected error. A low value alone cannot prove accuracy.
 - **Shift delay** counts months to the first response reaching 80% of the injected change in the correct direction, relative to the method’s clean replay. Month zero is the first affected observation. Shifts never reaching the target in six months are counted separately.
-- Dates overlap and share history. These are controlled stress cases on one series. The 364 cases do not represent 364 independent sample paths. The review threshold is shown at four settings to reveal the workload trade-off.
+- Dates overlap and share history. The 364 cases per country do not represent 364 independent sample paths. The original French benchmark shows four settings to reveal the workload trade-off. The comparison only uses the original one-point setting.
 
 **Failure worth inspecting.** The unmodified March 2022 release already triggered a positive review. Adding a one-off four points in April looked like confirmation. The guarded estimate jumped to 8.2645% instead of its clean 5.0947%. This is why a review dashboard should keep raw values visible. A follow-up study could ask whether two consecutive readings must also agree in magnitude, using a fresh series before adopting that change.
 
