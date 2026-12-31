@@ -32,7 +32,7 @@ Under **Market regimes → Adjust scale**, compare each path with and without a 
 
 ## Does the native math hold up on other inputs?
 
-[Cross-check](crosscheck.py) runs the shared filters on the two studies’ own inputs. The Python and Blood v0.0.25 implementations reproduced the ordinary Kalman baseline for 312 French inflation observations and the exponential and Kalman baselines for 40 simulated price paths. The maximum absolute difference from the independent studies was below 8 × 10⁻¹⁵ over 67,512 estimates per backend. The tolerance was 10⁻¹⁰. Each path starts from a fresh filter.
+[Cross-check](crosscheck.py) runs the shared filters on the two studies’ own inputs. The Python and Blood v0.0.25 implementations reproduced the ordinary Kalman baseline for 312 French and 312 German inflation observations and the exponential and Kalman baselines for 40 simulated price paths. The maximum absolute difference from the independent studies was below 8 × 10⁻¹⁵ over 67,824 estimates per backend. The tolerance was 10⁻¹⁰. Each path starts from a fresh filter.
 
 Run `python3 -B crosscheck.py` after building the native library. It prints which backends were checked. This checks correctness on these inputs. The separate [timing experiment](blood-filters/README.md) measures speed. Neither result covers the studies’ confirmation logic.
 

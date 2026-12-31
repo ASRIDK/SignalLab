@@ -27,13 +27,14 @@ def verify(values,reference,**options):
 
 def main():
     print("Backends checked:", "Python and Blood" if LIBRARY.exists() else "Python only (no native build)")
-    series = [x for _,x in read_series(DEFAULT)]
-    if None in series:
-        raise ValueError("This parity check requires a complete monthly sequence")
-    level = LocalLevel(guard=False)
-    reference = [level.step(x).estimate for x in series]
-    err = verify(series,reference,method="kalman",q=level.q,r=level.r)
-    print(f"French HICP · {len(series)} monthly estimates · maximum difference {err:.3g}")
+    for label, path in (("French", DEFAULT), ("German", DEFAULT.with_name("de_hicp.csv"))):
+        series = [x for _,x in read_series(path)]
+        if None in series:
+            raise ValueError("This parity check requires a complete monthly sequence")
+        level = LocalLevel(guard=False)
+        reference = [level.step(x).estimate for x in series]
+        err = verify(series,reference,method="kalman",q=level.q,r=level.r)
+        print(f"{label} HICP · {len(series)} monthly estimates · maximum difference {err:.3g}")
     count = 0
     worst = {"ema":0.0, "kalman":0.0}
     for seed in range(100,140):
