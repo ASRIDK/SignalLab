@@ -2,6 +2,8 @@
 
 These checks were performed on the release candidate on an Apple M5, macOS 26.6.2 arm64, Python 3.13.8 and Blood 0.0.25. No native binary or local compiler is included.
 
+The [batch sweep](batch_study.py) keeps the original timer and native build. The [independent checks](test_batch_study.py) verify the seven source hashes, both grids of ten paired measurements and all 30,720 latency samples. They recompute the cutoffs with exact rational arithmetic and test ties, missing rows, an isolated larger-size failure and a ratio that rounds up to the threshold.
+
 | Pass | Concern | Check or improvement |
 |---|---|---|
 | 1 | C interface | Checked the emitted header against the ctypes signature and reserved separate input, output and state buffers. |
