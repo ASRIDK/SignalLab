@@ -54,9 +54,10 @@ figure{background:var(--surface);border:1px solid #343e4a;border-radius:13px;mar
 .option{padding:7px 12px;font-size:13px;font-weight:520;border-radius:5px;color:var(--dim);line-height:1.35;justify-content:center;text-align:center}
 .option[aria-pressed=true]{color:#eaf3fb;background:#303a47;box-shadow:0 1px 3px #0005}
 .option:hover{color:white}
-#inflation-controls{display:flex;flex-wrap:wrap;gap:12px 24px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
-#inflation-controls label{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:9px}
-#inflation-controls select{background:#101419;color:var(--text);border:1px solid #404a56;border-radius:6px;padding:7px;min-width:106px}
+.study-controls{display:flex;flex-wrap:wrap;gap:12px 24px;margin-bottom:18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.study-controls label{font-size:13px;color:var(--dim);display:flex;align-items:center;gap:9px}
+.study-controls select{background:#101419;color:var(--text);border:1px solid #404a56;border-radius:6px;padding:7px;min-width:106px}
+#batch-info{font-size:14px;color:#d7e8f7;margin:12px 0;padding-left:12px;border-left:2px solid var(--blue)}
 .legend{gap:clamp(15px,3vw,45px);flex-wrap:wrap;padding-top:21px}
 .key{color:var(--silver);gap:8px;font-size:14px}
 .key b{font-weight:570;font-size:21px;letter-spacing:-.02em}
@@ -150,7 +151,11 @@ footer .wrap{flex-direction:column;align-items:flex-start;gap:4px}
 <div class="panel-head"><h1 id="question"></h1><a id="report" class="report" href="fair-price/index.html"><span>Open report</span><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a></div>
 <p id="intro"></p>
 <figure>
-<div id="inflation-controls" hidden>
+<div id="batch-controls" class="study-controls" hidden>
+<label>Filter <select id="filter-kind"><option value="clipped">Clipped Kalman</option><option value="kalman">Kalman</option><option value="ema">EMA</option></select></label>
+<label>Input <select id="arrival"><option value="0">Already collected</option><option value="100">100 per second</option><option value="1000" selected>1,000 per second</option><option value="10000">10,000 per second</option><option value="100000">100,000 per second</option></select></label>
+</div>
+<div id="inflation-controls" class="study-controls" hidden>
 <label>Series <select id="country"><option value="FR">France</option><option value="DE">Germany</option></select></label>
 <label>Compare guard with <select id="baseline"><option>Kalman</option><option>Median</option></select></label>
 </div>
@@ -159,6 +164,7 @@ footer .wrap{flex-direction:column;align-items:flex-start;gap:4px}
 <div class="legend" id="legend"></div>
 <div id="graph"></div>
 <div class="read"><label>Inspect <input type="range" min="0" value="0" id="inspect" aria-label="Inspect a pair of results"></label><output id="pair" for="inspect"></output></div>
+<p id="batch-info" hidden></p>
 <figcaption id="caption"></figcaption>
 </figure>
 <p id="finding" aria-live="polite"></p>
@@ -196,6 +202,7 @@ const irregularFeed = {"points":[[0.1636255,0.1661478,0.1682408,0.1474613,0.1505
 results['fair-price'].push(irregularFeed);
 const scaleAdaptation = {"methods":["HMM","Scaled HMM"],"labels":["300","301","302","303","304","305","306","307","308","309","310","311","312","313","314","315","316","317","318","319","320","321","322","323","324","325","326","327","328","329","330","331","332","333","334","335","336","337","338","339"],"unit":"Seed","values":[0.22964063,0.15696512],"points":[[0.2385448,0.1563165,0.2430019,0.2248582,0.2050836,0.2099616,0.2709272,0.2217118,0.1699319,0.2269016,0.2476178,0.2048954,0.3026245,0.2661837,0.1578495,0.1579076,0.2249841,0.2521218,0.2695858,0.2007096,0.2351363,0.2609087,0.2163337,0.2216044,0.2122744,0.2719536,0.2411782,0.1854536,0.2307215,0.236451,0.2115965,0.2801211,0.2637366,0.2522317,0.3050601,0.2534789,0.2348769,0.2549188,0.1658669,0.2000034],[0.1707854,0.0726176,0.2054774,0.1605334,0.1515031,0.1043261,0.1957224,0.1755876,0.0873859,0.1439731,0.1488662,0.1337989,0.1858047,0.1975333,0.0765302,0.0908071,0.169788,0.2117701,0.196835,0.1661845,0.1390402,0.134951,0.1608923,0.1712033,0.1603596,0.2117718,0.1188708,0.1203323,0.1873654,0.1698844,0.1519734,0.2000065,0.199324,0.1791083,0.2343658,0.1777224,0.1489234,0.1596865,0.0763291,0.1306644]],"finding":"Scaling lowered HMM error on 40 of 40 paths. Rolling variance with the same scaling averaged 0.1554. The scaled HMM lost accuracy under heavy tails."};
 results['market-regimes'].push(scaleAdaptation);
+const batchSweep = {"ema":{"labels":["8","12","16","20","24","28","32","40","48","56","64","72","80","96","112","128","160","192","256","512"],"points":[[6.4722,5.8107,5.329,5.1324,4.9628,4.7947,4.8404,4.6027,4.548,4.4932,4.3908,4.4607,4.525,4.4165,4.3898,4.4405,4.4522,4.2649,4.2347,4.0952],[15.7116,11.5703,9.3643,8.1305,7.2347,6.6247,6.4154,5.5742,5.1793,4.8839,4.7131,4.5799,4.5129,4.1871,4.1095,4.0031,3.9009,3.6791,3.4928,3.2459]],"unit":"Batch","cutoff":128,"index":15,"pairedRatios":[[0.41286,0.4138],[0.50032,0.50275],[0.56515,0.58623],[0.62733,0.63039],[0.68777,0.6832],[0.73177,0.73028],[0.74736,0.73481],[0.82528,0.81888],[0.87772,0.8853],[0.92023,0.91065],[0.94041,0.93326],[0.97876,0.97427],[1.00226,1.00919],[1.06509,1.05666],[1.07015,1.08003],[1.10746,1.11033],[1.15683,1.17438],[1.1636,1.1559],[1.19605,1.21286],[1.25037,1.24046]],"p95":[[0.834,1.125,1.334,1.583,1.834,2.084,2.417,2.875,3.375,3.792,4.333,4.792,6.375,6.667,7.375,9.292,10.5,12.208,17.5,41.416],[2.0,2.209,2.334,2.5,2.667,2.875,3.125,3.5,3.708,4.042,4.625,4.875,5.375,5.958,6.708,9.167,9.5,10.375,13.708,34.708]]},"kalman":{"labels":["8","12","16","20","24","28","32","40","48","56","64","72","80","96","112","128","160","192","256","512"],"points":[[8.3546,7.7236,7.2118,6.9325,6.8377,6.7166,6.6468,6.4324,6.3349,6.3411,6.2386,6.2528,6.4035,6.3009,6.2368,6.245,6.165,6.0934,6.0177,5.9709],[15.8185,11.5949,9.4381,8.2656,7.3638,6.8155,6.4206,5.6741,5.2138,4.9923,4.7238,4.707,4.6244,4.3957,4.1518,4.0969,3.9026,3.7759,3.6078,3.401]],"unit":"Batch","cutoff":40,"index":7,"pairedRatios":[[0.52371,0.5293],[0.66237,0.66216],[0.76316,0.77196],[0.85382,0.84795],[0.91829,0.92939],[0.98842,0.98042],[1.03618,1.03377],[1.12556,1.13396],[1.21067,1.20351],[1.27156,1.27511],[1.31405,1.30442],[1.3419,1.33521],[1.38418,1.37075],[1.43864,1.44936],[1.50093,1.48602],[1.52152,1.52248],[1.59334,1.5712],[1.60689,1.60673],[1.66789,1.66105],[1.73851,1.74061]],"p95":[[1.083,1.5,1.834,2.209,2.583,2.917,3.334,3.959,4.75,5.458,6.125,7.042,7.75,10.084,10.625,12.542,14.917,19.125,25.542,50.25],[2.0,2.208,2.375,2.5,2.75,2.917,3.125,3.417,3.792,4.167,4.542,5.167,5.375,6.166,6.958,7.834,9.125,11.625,13.875,28.167]]},"clipped":{"labels":["8","12","16","20","24","28","32","40","48","56","64","72","80","96","112","128","160","192","256","512"],"points":[[9.7251,9.0189,8.468,8.2257,8.1715,8.0093,7.9022,7.7852,7.7677,7.6333,7.5738,7.5085,7.6201,7.6574,7.5074,7.482,7.4113,7.3055,7.2539,7.2255],[15.9363,11.6461,9.4626,8.1158,7.3655,6.74,6.4146,5.7225,5.2985,5.0827,4.8571,4.6792,4.5919,4.3314,4.209,4.1146,3.9191,3.7737,3.6119,3.4206]],"unit":"Batch","cutoff":28,"index":5,"pairedRatios":[[0.61133,0.60796],[0.77814,0.77038],[0.8967,0.89647],[1.01904,1.00638],[1.09976,1.10639],[1.18308,1.1795],[1.23006,1.21963],[1.40194,1.3526],[1.44355,1.46233],[1.50987,1.52194],[1.57568,1.54191],[1.60798,1.61429],[1.66543,1.64267],[1.77143,1.76767],[1.77615,1.78848],[1.82508,1.82214],[1.87509,1.91032],[1.95002,1.9344],[1.99626,2.01835],[2.1157,2.07725]],"p95":[[1.25,1.75,2.667,6.417,3.042,3.625,3.959,5.042,5.875,6.75,7.5,8.542,9.333,11.5,13.167,14.625,18.333,22.084,30.75,61.5],[2.0,2.208,2.875,2.834,2.708,2.958,3.084,3.459,3.834,4.209,4.542,5.209,5.375,6.25,7.042,7.958,9.209,10.792,15.5,28.833]]}};
 const studies = [
  {slug:'fair-price',name:'Fair price',short:'Quote noise and jumps',mark:'M2 14h5l3-10 4 17 3-9h5',
  question:'Is this a bad quote or a real jump?',
@@ -221,13 +228,15 @@ const studies = [
  'Both states are 70% more volatile on 40 fresh paths. The scaled model divides each return by a factor estimated from up to 200 earlier observations. Each pair compares the same 975 scored ticks.']]},
  {slug:'blood-filters',name:'Blood filters',short:'Native code and Python',mark:'m8 6-6 6 6 6m8-12 6 6-6 6M14 3l-4 18',
  question:'When does native code run faster?',
- intro:'Run the same clipped Kalman filter in Python and Blood, a compiled language. Each round handles 65,536 synthetic readings. Only the number of readings per call changes.',
+ intro:'Compare Python and Blood on 65,536 synthetic readings. The first two tests use clipped Kalman. Choose Batch size to try all three filters and see the cost of waiting for data.',
  methods:['Python','Blood'],report:'README.md',refs:[['Timings','results/timings.json'],['Repeat run','results/validation.json'],['Source','benchmark.py']],
  caption:'Each pair is a timed round on the same Apple M5. Labels show median times. Speed ratios use the median of ten paired ratios, so dividing the two displayed medians can give a different number.',
  limit:'All timed outputs matched. The test compares one pure Python loop with one native implementation on one computer. It excludes time spent waiting for a batch to fill.',
  tests:[
  ['One batch','Whole stream time','Milliseconds, lower is better',3,0,10,2,0,'Processing all readings in one call made Blood 2.20× as fast as Python. A second run gave 2.27×.'],
- ['Single readings','Whole stream time','Milliseconds, lower is better',3,0,120,30,0,'When each reading crossed the language boundary separately, Python ran about 4.5× as fast as Blood. The call overhead mattered more than the filter arithmetic.']]},
+ ['Single readings','Whole stream time','Milliseconds, lower is better',3,0,120,30,0,'When each reading crossed the language boundary separately, Python ran about 4.5× as fast as Blood. The call overhead mattered more than the filter arithmetic.'],
+ ['Batch size','Whole stream by batch size','Median milliseconds for the selected size',3,0,18,3,0,'',
+ 'Each pair shows the median of 20 full-stream times at one size. Sizes are evenly spaced on the chart. The call percentiles use a separate sample of 256 full calls. Waiting assumes regular arrivals.']]},
  {slug:'economic-filter',name:'Inflation',short:'France and Germany',mark:'M3 4v16h18M6 16l4-6 4 2 6-8M16 4h4v4',
  question:'When should a dashboard wait?',
  intro:'The guard waits for confirmation when inflation differs from its estimate by at least one percentage point. Compare it with an ordinary Kalman filter or a three-month median. The threshold stays fixed across countries.',
@@ -263,7 +272,22 @@ function inflationChart(){
  ][mode];
  return {methods,points,values,finding,labels:inflation.years,unit:'Year'};
 }
-function current(){return project.slug==='economic-filter'?inflationChart():results[project.slug][mode]}
+function inSweep(){return project.slug==='blood-filters'&&mode===2}
+function current(){
+ if(project.slug==='economic-filter')return inflationChart();
+ if(!inSweep())return results[project.slug][mode];
+ const d=batchSweep[$('filter-kind').value];
+ return {...d,values:d.points.map(col=>col[d.index]),
+  finding:'The first qualifying batch held '+d.cutoff+' readings. In both runs, Blood needed a median speed ratio of at least 1.10× and nine wins in ten pairs at that size and every larger size tested.'};
+}
+function describeBatch(d,i){
+ const rate=Number($('arrival').value), wait=rate?(Number(d.labels[i])-1)*1000/rate:0;
+ const ratio=d.pairedRatios[i].map(v=>v.toFixed(5)+'×').join(' and ');
+ const latency=d.p95.map(v=>v[i].toFixed(3));
+ const collection=rate?'The first reading waits '+Number(wait.toFixed(3))+' ms to fill the batch.':'Already collected data adds no wait.';
+ place('batch-info',collection+' At the 95th percentile a call took '+latency[0]+' µs in Python and '+latency[1]+' µs in Blood. The two runs measured '+ratio+' for Python time divided by Blood time.');
+ $('legend').querySelectorAll('b').forEach((el,j)=>el.textContent=fmt(d.points[j][i]));
+}
 function fmt(v){return v.toFixed(project.tests[mode][3])+(project.slug==='data-quality'?'%':'')}
 function marker(i,x,y){
  const scale=Math.min(1,axis.step/13);
@@ -273,6 +297,7 @@ function marker(i,x,y){
 function showPair(i){
  const d=current();
  selected=Math.max(0,Math.min(d.labels.length-1,i));
+ if(inSweep())describeBatch(d,selected);
  $('inspect').value=selected;
  const title=d.unit+' '+d.labels[selected];
  const values=(d.methods||project.methods).map((m,j)=>m+' '+(d.ratios?d.ratios[j][selected]:fmt(d.points[j][selected]))).join('  ·  ');
@@ -302,8 +327,9 @@ function plot(){
   const fault=d.unit==='Fault', tick=d.labels[i];
   const short=fault&&step<78?['Stale','Wide','Bias','Cross','Empty','Order','Unit'][i]:tick;
   const label=step<42&&fault?['St.','Wide','Bias','Cr.','Emp.','Ord.','Unit'][i]:short;
-  const stride=n===40?(compact?10:5):d.unit==='Year'&&step<40?2:1;
-  if((i%stride===0&&(n===40?i<n-stride+1:true))||(n===40&&i===n-1)){
+  const stride=n===40?(compact?10:5):d.unit==='Batch'?(step<20?5:step<35?2:1):d.unit==='Year'&&step<40?2:1;
+  const dense=n===40||d.unit==='Batch';
+  if((i%stride===0&&(!dense||i<n-stride+1))||(dense&&i===n-1)){
    const anchor=i===n-1&&step<30?'end':'middle';
    svg+='<text x="'+(anchor==='end'?Math.min(width-1,x+6):x)+'" y="'+(height-7)+'" text-anchor="'+anchor+'">'+label+'</text>';
   }
@@ -316,11 +342,13 @@ function render(){
  place('question',p.question);place('intro',p.intro);place('caption',test[9]||p.caption);
  place('limit',p.limit);place('finding',d.finding||test[8]);place('measure',test[1]);place('units',test[2]);
  $('inflation-controls').hidden=p.slug!=='economic-filter';
- const target=d===scaleAdaptation?'README.md#adjusting-the-scale':p.report+(d===irregularFeed?'#timing':'');
+ $('batch-info').hidden=$('batch-controls').hidden=!inSweep();
+ const target=inSweep()?'README.md#choosing-a-batch':d===scaleAdaptation?'README.md#adjusting-the-scale':p.report+(d===irregularFeed?'#timing':'');
  $('report').href=url+target;
  $('report').querySelector('span').textContent=target.includes('.html')?'Open report':target.startsWith('README.md')?'Study notes (.md)':'Results (.md)';
  $('report').setAttribute('aria-label',$('report').textContent.trim()+' for '+p.name);
- const refs=d===irregularFeed?[['Method','README.md#irregular-arrivals'],['Timing results','timing.json'],['Source','timing.py']]:
+ const refs=inSweep()?[['All sizes','results/BATCHES.md'],['Raw times','results/batches.json'],['Source','batch_study.py']]:
+  d===irregularFeed?[['Method','README.md#irregular-arrivals'],['Timing results','timing.json'],['Source','timing.py']]:
   d===scaleAdaptation?[['Method','README.md#adjusting-the-scale'],['Scale results','scale.json'],['Source','scale_study.py']]:p.refs;
  $('refs').innerHTML=refs.map(([name,href])=>'<a href="'+url+href+'">'+name+'</a>').join('');
  $('legend').innerHTML=(d.methods||p.methods).map((method,j)=>'<div class="key"><svg width="15" height="15" aria-hidden="true" fill="none">'+(j?'<path d="M7.5 1 14 7.5 7.5 14 1 7.5z" fill="currentColor"/>':'<circle cx="7.5" cy="7.5" r="5" stroke="currentColor" stroke-width="2"/>')+'</svg>'+method+' <b>'+fmt(d.values[j])+'</b></div>').join('');
@@ -335,7 +363,7 @@ function choose(slug){
  $('versions').replaceChildren(...project.tests.map(([name],index)=>{
   const button=document.createElement('button');
   button.type='button';button.className='option';button.textContent=name;
-  button.onclick=()=>{mode=index;render()};
+  button.onclick=()=>{mode=index;if(inSweep())selected=current().index;render()};
   return button;
  }));
  selected=project.slug==='data-quality'?0:Math.floor(current().labels.length/2);
@@ -347,6 +375,8 @@ $('nav').onclick=e=>{const b=e.target.closest('button');if(b)choose(b.value)};
 $('picker').onchange=e=>choose(e.target.value);
 $('country').onchange=render;
 $('baseline').onchange=render;
+$('filter-kind').onchange=()=>{selected=current().index;render()};
+$('arrival').onchange=()=>showPair(selected);
 $('inspect').oninput=e=>showPair(+e.target.value);
 function locate(e){const rect=$('graph').getBoundingClientRect();showPair(Math.round(((e.clientX-rect.left)*axis.width/rect.width-axis.start)/axis.step))}
 $('graph').onpointermove=e=>{if(e.pointerType==='mouse')locate(e)};

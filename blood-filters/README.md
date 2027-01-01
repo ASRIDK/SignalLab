@@ -121,6 +121,8 @@ The original benchmark jumped from 1 to 64 and then 1,024 samples per call. A fo
 
 [All sizes and percentiles](results/BATCHES.md) · [Raw paired stream times and sorted call samples](results/batches.json)
 
+In the [offline explorer](../index.html#blood-filters), choose **Batch size**. Switch filters, select a rate and move the slider. The selected pair shows the median whole-stream times pooled across both runs. The ratios below come from paired measurements within each run. To regenerate this panel from the published JSON, run `python3 -B batch_chart.py`.
+
 Use the existing pinned release build for a fresh run. The report alone works without a native library.
 
 ```sh

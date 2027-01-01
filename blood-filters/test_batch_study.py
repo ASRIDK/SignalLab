@@ -8,6 +8,7 @@ import unittest
 
 import batch_study as study
 import batch_report as report
+import batch_chart as chart
 
 
 METHODS = ("ema", "kalman", "clipped")
@@ -114,6 +115,19 @@ class TestBatchStudy(unittest.TestCase):
         for grid in (self.rows[1:], self.rows + [self.last]):
             with self.assertRaises(ValueError):
                 study.minimum(grid, "clipped")
+
+    def test_explorer_replays_raw_results(self):
+        page = chart.PAGE.read_text(encoding="utf-8")
+        rows = json.loads(report.RECORD.read_text())["rows"]
+        self.assertEqual(chart.refresh(page, rows), page)
+        for method, data in chart.chart(rows).items():
+            self.assertEqual(int(data["labels"][data["index"]]), study.minimum(rows, method))
+            # The explorer reserves 'ratios' for method-by-index display strings.
+            self.assertNotIn("ratios", data)
+            self.assertEqual(len(data["pairedRatios"]), len(study.SIZES))
+            self.assertTrue(all(len(pair) == 2 for pair in data["pairedRatios"]))
+        with self.assertRaisesRegex(ValueError, "one batch study"):
+            chart.refresh("", rows)
 
     def test_invalid_timings(self):
         for key in ("python_ns", "blood_ns"):
