@@ -101,6 +101,33 @@ Sample generation, compilation, library loading, construction, reset and the out
 
 [First run](results/timings.json) · [Second run](results/validation.json) · [Review record](REVIEW.md)
 
+## Choosing a batch
+
+The original benchmark jumped from 1 to 64 and then 1,024 samples per call. A follow-up measured 20 sizes between 8 and 512 on the same Mac. For **clipped Kalman**, 28 was the smallest tested batch with a repeatable margin under the rule below. If readings arrive individually, keep Python unless the wait is acceptable.
+
+| Filter | First qualifying size | Python time / Blood time, runs 1 and 2 | Python call p50 | Blood call p50 | First reading waits at 1 kHz |
+|---|---:|---:|---:|---:|---:|
+| EMA | 128 | 1.107× / 1.110× | 8.084 µs | 7.188 µs | 127 ms |
+| Kalman | 40 | 1.126× / 1.134× | 3.791 µs | 3.291 µs | 39 ms |
+| Clipped Kalman | 28 | 1.183× / 1.180× | 3.375 µs | 2.833 µs | 27 ms |
+
+**Decision rule.** Before running the sweep, I required a median Python/Blood time ratio of at least 1.10 and at least nine strict Blood wins in ten paired rounds. Both streams had to pass at that size and every larger tested size. At 24, clipped Kalman had ratios of 1.09976 and 1.10639. Rounding too early would have changed the answer. Untested sizes, other machines and other workloads may differ.
+
+**Throughput.** Each stream has 65,536 synthetic readings. Seeds 64719 and 64720 use the original generator. The second sweep reverses the first sweep’s shuffled job order. Each job uses the original warmups, alternating backend order, conversion, validation and output checks. The final short batch counts toward stream time. All 1,200 timed pairs agreed exactly on the output. These are repeated timings on two inputs, with no claim of statistical independence.
+
+**Call latency.** A separate pass samples 128 full calls at evenly distributed positions per stream, including the first. The timer wraps `Filter.apply` on an already formed list, including conversion, validation and returned estimates. It excludes preparing the list, checking the result and collecting readings. The report pools 256 samples per backend and size. At 28 readings, the clipped native call had a lower 95th percentile (2.958 versus 3.625 µs) but a higher observed maximum (15.625 versus 7.125 µs). Neither maximum bounds future delays.
+
+**Waiting.** For evenly spaced readings at rate `f` per second, the first waits `(batch − 1) / f` seconds for the rest. The last waits zero. At 1,000 per second the first waits 27 ms for 28 readings, while the median native call saves about 0.54 µs versus the same Python batch. A replay that already has the data incurs no collection delay. This calculation excludes queues and scheduling.
+
+[All sizes and percentiles](results/BATCHES.md) · [Raw paired stream times and sorted call samples](results/batches.json)
+
+Use the existing pinned release build for a fresh run. The report alone works without a native library.
+
+```sh
+python3 -B batch_study.py --out my-batches.json
+python3 -B batch_report.py my-batches.json
+```
+
 ## Boundaries
 
 These filters assume regular sample spacing and a one-dimensional signal. The wrapper accepts finite real readings with magnitude at most 1e100. It rejects missing and nonfinite inputs. Handle gaps explicitly before filtering. The C interface is an internal implementation detail that expects validated parameters and separate buffers. Access each filter from a single thread. All demos and benchmarks use synthetic data.

@@ -7,6 +7,7 @@ from pathlib import Path
 import unittest
 
 import batch_study as study
+import batch_report as report
 
 
 METHODS = ("ema", "kalman", "clipped")
@@ -87,6 +88,21 @@ class TestBatchStudy(unittest.TestCase):
     def test_rounding_does_not_decide_a_close_margin(self):
         self.last.update(python_ns=[10999] * 10, blood_ns=[10000] * 10)
         self.assertIsNone(study.minimum(self.rows, "clipped"))
+
+    def test_published_summary_and_pooled_latency(self):
+        data = json.loads(report.RECORD.read_text())
+        summary = report.summarize(data["rows"])
+        self.assertEqual(report.table(summary), (report.RESULTS / "BATCHES.md").read_text())
+        for row in self.rows:
+            low = 1 if row["run"] == 1 else 129
+            row["latency_ns"]["python"] = list(range(low, low + 128))
+        example = report.summarize(self.rows)["ema"]["samples"][0]["python"]
+        self.assertEqual(example["p50"], 0.1285)
+        self.assertEqual(example["p95"], 0.244)
+        self.assertEqual(example["worst"], 0.256)
+        self.last["max_abs_error"] = 1
+        with self.assertRaisesRegex(ValueError, "parity"):
+            report.summarize(self.rows)
 
     def test_larger_batch_reverts_in_one_run(self):
         row = next(r for r in self.rows if r["run"] == 1 and r["method"] == "clipped"

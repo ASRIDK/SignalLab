@@ -32,6 +32,8 @@ Under **Market regimes → Adjust scale**, compare each path with and without a 
 
 Under **Inflation**, select **Germany** and **Median**. Compare **First 80%** with **Held 80%**. In [34 of 364 German trials](economic-filter/README.md#does-it-travel), the guarded estimate reached the target and then slipped back below it.
 
+For [Blood filters](blood-filters/README.md#choosing-a-batch), the smallest tested batches meeting a 1.10× throughput margin across two runs were 28 readings for clipped Kalman, 40 for Kalman and 128 for EMA. At 1,000 readings per second, the first observation waits 27 milliseconds for a batch of 28. That can matter much more than the time spent computing.
+
 ## Does the native math hold up on other inputs?
 
 [Cross-check](crosscheck.py) runs the shared filters on the two studies’ own inputs. The Python and Blood v0.0.25 implementations reproduced the ordinary Kalman baseline for 312 French and 312 German inflation observations and the exponential and Kalman baselines for 40 simulated price paths. The maximum absolute difference from the independent studies was below 8 × 10⁻¹⁵ over 67,824 estimates per backend. The tolerance was 10⁻¹⁰. Each path starts from a fresh filter.
